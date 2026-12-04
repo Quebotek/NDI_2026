@@ -25,6 +25,7 @@ async function charger() {
     for (const nom of COLONNES) entete.insertCell().textContent = nom;
     for (const m of mesures) {
       const ligne = tableau.insertRow();
+      m.date_mesure = new Date(m.date_mesure).toLocaleString("fr-FR");
       for (const nom of COLONNES) ligne.insertCell().textContent = m[nom];
     }
     etat.textContent = mesures.length + " mesures (mise à jour : " + new Date().toLocaleTimeString() + ")";
