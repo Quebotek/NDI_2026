@@ -15,6 +15,7 @@
 #include "../../../TCP_Protocol/tcp_protocol.h"
 #include "balise.h"
 #include "meteo.h"
+#include "LcdI2C.h"
 #include "AllumeLed.h"
 #include "main.h"
 #include "tx_api.h"
@@ -38,6 +39,31 @@ static long scaled(double v, double scale) {
     return (long)(s >= 0.0 ? s + 0.5 : s - 0.5);
 }
 
+/* Écran : les mesures défilent en haut (3 s chacune), prévision à 3 h en bas
+   ("!" risque modéré, "!!" élevé) */
+static void afficher_ecran(const BaliseData *d, const Prevision *p) {
+    static const char *const TYPES[] = { "Temps stable", "Brouillard", "Pluie", "Neige", "Orage" };
+    static const char *const NIVEAUX[] = { "", " !", " !!" };
+    char ligne[40], hum[8] = "--";
+    long t = scaled(d->temperature, 10.0), ta = t < 0 ? -t : t;
+
+    switch ((HAL_GetTick() / 3000u) % 3u) {
+    case 0:
+        if (d->humidity >= 0.0f) snprintf(hum, sizeof(hum), "%ld", scaled(d->humidity, 1.0));
+        snprintf(ligne, sizeof(ligne), "%s%ld.%ldC  Hum %s%%", t < 0 ? "-" : "", ta / 10, ta % 10, hum);
+        break;
+    case 1:
+        snprintf(ligne, sizeof(ligne), "%ldhPa  %ldm", scaled(d->pressure, 1.0), scaled(d->altitude, 1.0));
+        break;
+    default:
+        snprintf(ligne, sizeof(ligne), "Pas %lu Cap %ld", (unsigned long)d->steps, scaled(d->heading, 1.0) % 360);
+    }
+    LCD_Ligne(0, ligne);
+    if (p) snprintf(ligne, sizeof(ligne), "3h: %s%s", TYPES[p->type], NIVEAUX[p->niveau]);
+    else snprintf(ligne, sizeof(ligne), "3h: indisponible");
+    LCD_Ligne(1, ligne);
+}
+
 static void send_telemetry(void) {
     BaliseData d;
     char hum[16];
@@ -50,7 +76,9 @@ static void send_telemetry(void) {
     if (d.humidity >= 0.0f) snprintf(hum, sizeof(hum), "%lde-2", scaled(d.humidity, 100.0));
     else snprintf(hum, sizeof(hum), "null");
 
-    if (meteo_prevoir(&d, &p))
+    int prevu = meteo_prevoir(&d, &p);
+    afficher_ecran(&d, prevu ? &p : NULL);
+    if (prevu)
         snprintf(meteo, sizeof(meteo), ",\"mtyp\":%d,\"mniv\":%d,\"mrisk\":%d", p.type, p.niveau, p.risque);
 
     /* "2350e-2" est un nombre JSON valide : 23.50 */
@@ -78,6 +106,9 @@ static VOID sensors_thread_entry(ULONG thread_input) {
 
     AllumeLed_Init();
     meteo_init();
+    LCD_Init();
+    LCD_Ligne(0, "Pose a plat 3 s,");
+    LCD_Ligne(1, "puis 2 tours");
     balise_set_serial(1);  /* le cockpit USB (Web Serial) reste utilisable en secours */
     balise_init();         /* capteurs + calibration */
 

@@ -9,6 +9,7 @@ ses mesures et sa position toutes les secondes.
 - Shield X-NUCLEO-IKS4A1 enfiché sur les connecteurs Arduino (I2C1 : SDA = D14/PC1, SCL = D15/PH9).
 - Cavaliers du shield : J4 et J5 en position d'usine (mode 1 standard : les capteurs sont
   sur le bus I2C de la carte).
+- Écran LCD 16×2 avec module I2C (adresse 0x27), facultatif, sur le même bus : SDA = D14, SCL = D15.
 - BOOT1 (JP2) en 2-3 pour lancer le programme depuis CubeIDE.
 
 ## Calibration au démarrage
@@ -48,6 +49,7 @@ Tout ce qui tourne est dans le projet **FSBL** :
 | `Src/balise.c` | Navigation à l'estime : podomètre, cap (gyroscope + boussole), altitude, SHT40 |
 | `Src/*_reg.c` | Pilotes ST des capteurs LSM6DSV16X, LIS2MDL et LPS22DF |
 | `Src/meteo.c` | Prévision météo par IA |
+| `Src/LcdI2C.c` | Écran LCD |
 | `Src/main.c` | `MX_I2C1_Init` (I2C1 à 100 kHz), ajouté comme CubeMX le génère |
 
 Fonctionnement expliqué dans [BALISE.md](BALISE.md). Réglages en haut de `balise.c` : `CAMP_REEL` et la position du camp, `STEP_LENGTH_M`
