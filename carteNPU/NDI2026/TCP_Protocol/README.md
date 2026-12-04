@@ -112,8 +112,9 @@ Dans STM32CubeMX :
 
 **Télémétrie :**
 ```json
-{"temp":23.5,"hum":65.2,"npu_class":2,"npu_conf":0.95}
+{"alt":24512e-2,"hum":6520e-2,"temp":2350e-2,"mag":[120,-45,310],"steps":42,"gyro":[150,-820,30]}
 ```
+Unités : `alt` en m, `hum` en %, `temp` en °C, `mag` en mgauss, `gyro` en mdps (`2350e-2` = 23.50).
 
 **Status :**
 ```json

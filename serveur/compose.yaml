@@ -3,7 +3,34 @@ services:
     build: .
     ports:
       - "5050:5050"
+    environment:
+      PGHOST: db
+      PGUSER: ndi
+      PGDATABASE: ndi
+      PGPASSWORD: ${POSTGRES_PASSWORD:?a definir dans serveur/.env}
+      PGCONNECT_TIMEOUT: 5
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
     init: true
     stdin_open: true   # pour taper des commandes avec "docker attach"
     tty: true
+
+  db:   # pas de "ports" : accessible uniquement par tcp-server
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ndi
+      POSTGRES_DB: ndi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?a definir dans serveur/.env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro   # execute seulement si la base est vide
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "ndi"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  db-data:
