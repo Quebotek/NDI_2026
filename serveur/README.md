@@ -30,6 +30,18 @@ Elle interroge `GET /api/trace` toutes les 2 secondes : les points depuis le der
 (un départ = le compteur de pas revient à zéro). `GET /api/trace?depuis=<id>` renvoie
 seulement les points suivants.
 
+## Tester sans la carte
+
+[simulateur_carte.py](simulateur_carte.py) se connecte au port 5050 comme la vraie carte
+(même protocole, même JSON) et fait tourner un explorateur autour d'un carré de 10 m :
+
+```bash
+python3 simulateur_carte.py 152.228.255.198     # ou 127.0.0.1 en local
+```
+
+Il répond aux commandes `camp` et `calibrate`. Ne pas le lancer en même temps que la vraie
+carte : les deux tracés se mélangeraient.
+
 ## Envoyer une commande à la carte
 
 ```bash

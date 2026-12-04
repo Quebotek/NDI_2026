@@ -49,7 +49,7 @@ Tout ce qui tourne est dans le projet **FSBL** :
 | `Src/*_reg.c` | Pilotes ST des capteurs LSM6DSV16X, LIS2MDL et LPS22DF |
 | `Src/main.c` | `MX_I2C1_Init` (I2C1 à 100 kHz), ajouté comme CubeMX le génère |
 
-Réglages en haut de `balise.c` : `CAMP_REEL` et la position du camp, `STEP_LENGTH_M`
+Fonctionnement expliqué dans [BALISE.md](BALISE.md). Réglages en haut de `balise.c` : `CAMP_REEL` et la position du camp, `STEP_LENGTH_M`
 (longueur d'un pas), `MAG_OFFSET_DEG` (déclinaison).
 
 ### Télémétrie (MSG_TELEMETRY, JSON)

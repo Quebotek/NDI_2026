@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cockpit de l'explorateur</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root { --bg:#0f1b2d; --panel:#16263f; --line:#24395c; --text:#eef2f8; --muted:#9fb0c8; --sand:#f2b632; --ok:#3ecf8e; --warn:#f2b632; --bad:#ff5d5d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:20px; margin:0 auto 0 0; }
+  header h1 span { color:var(--sand); }
+  .chip { padding:6px 12px; border-radius:999px; background:var(--panel); border:1px solid var(--line); font-size:14px; white-space:nowrap; }
+  .chip.ok { border-color:var(--ok); color:var(--ok); } .chip.warn { border-color:var(--warn); color:var(--warn); } .chip.bad { border-color:var(--bad); color:var(--bad); }
+  #banner { margin:12px 16px 0; padding:14px 16px; border-radius:12px; background:#3a2e10; border:1px solid var(--sand); color:#ffe3a3; font-size:18px; font-weight:600; display:none; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; padding:12px 16px; }
+  button { font:inherit; font-size:17px; font-weight:600; padding:14px 18px; border-radius:12px; border:1px solid var(--line); background:var(--panel); color:var(--text); cursor:pointer; min-height:52px; }
+  button.primary { background:var(--sand); color:#1b1300; border-color:var(--sand); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; padding:0 16px; }
+  .stat { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .stat .label { color:var(--muted); font-size:14px; }
+  .stat .value { font-size:32px; font-weight:700; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .stat .value small { font-size:16px; color:var(--muted); font-weight:500; }
+  #compass { display:flex; align-items:center; gap:12px; }
+  #compass svg { width:44px; height:44px; transition:transform .25s linear; }
+  #map { height:52vh; min-height:300px; margin:12px 16px 16px; border-radius:12px; border:1px solid var(--line); }
+  footer { padding:0 16px 20px; color:var(--muted); font-size:14px; }
+  footer a { color:var(--sand); }
+  .arrow-icon { background:none; border:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cockpit de l'<span>explorateur</span></h1>
+  <div id="chipBalise" class="chip bad">Balise : déconnectée</div>
+  <div id="chipSync" class="chip">Star Command : —</div>
+</header>
+
+<div id="banner" role="status" aria-live="polite"></div>
+
+<div class="actions">
+  <button id="btnConnect" class="primary">Connecter la balise</button>
+  <button id="btnSim">Mode simulation</button>
+  <button id="btnCal" disabled>Recalibrer</button>
+  <button id="btnReset" disabled>Retour au camp (zéro)</button>
+  <button id="btnPlace">Placer le camp</button>
+</div>
+
+<div class="grid">
+  <div class="stat"><div class="label">Pas</div><div class="value" id="vSteps">0</div></div>
+  <div class="stat"><div class="label">Distance</div><div class="value" id="vDist">0 <small>m</small></div></div>
+  <div class="stat"><div class="label">Cap</div>
+    <div class="value" id="compass">
+      <svg viewBox="0 0 40 40" id="needle" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#24395c" stroke-width="2"/><path d="M20 4 L27 26 L20 21 L13 26 Z" fill="#f2b632"/></svg>
+      <span id="vHdg">—</span>
+    </div>
+  </div>
+  <div class="stat"><div class="label">Altitude</div><div class="value" id="vAlt">— <small>m</small></div></div>
+  <div class="stat"><div class="label">Boussole</div><div class="value" id="vMag" style="font-size:22px">—</div></div>
+</div>
+
+<div id="map"></div>
+<footer>Ouvrir la carte du QG : <a href="qg" target="_blank">Star Command</a> · Web Serial : Chrome ou Edge sur ordinateur.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// ====== Réglages ======
+const SERVER = new URLSearchParams(location.search).get('server') || '';   // vide = même serveur
+const CAMP = { lat: 45.640392, lon: 5.875275, alt: 240 };   // camp par défaut (USMB Le Bourget-du-Lac) ; remplacé par le point « reset » envoyé par la balise
+const STEP_LENGTH_M = 0.70;
+const LIVE_EVERY_MS = 5000;   // envoi de l'état « à l'arrêt » au QG
+
+// ====== Outils ======
+const $ = id => document.getElementById(id);
+const CARDINAUX = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+function haversine(a, b) {
+  const R = 6371000, toR = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * toR, dLon = (b.lon - a.lon) * toR;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function setChip(el, text, cls) { el.textContent = text; el.className = 'chip ' + (cls || ''); }
+let bannerTimer = null;
+function showBanner(text, sticky) {
+  const b = $('banner'); b.textContent = text; b.style.display = 'block';
+  clearTimeout(bannerTimer);
+  if (!sticky) bannerTimer = setTimeout(() => { b.style.display = 'none'; }, 8000);
+}
+
+// ====== Carte ======
+const map = L.map('map', { zoomControl: true }).setView([CAMP.lat, CAMP.lon], 19);
+const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 18, attribution: 'Imagerie © Esri' });
+const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap' });
+sat.addTo(map);
+L.control.layers({ 'Satellite': sat, 'Plan': osm }).addTo(map);
+const campMarker = L.circleMarker([CAMP.lat, CAMP.lon], { radius: 8, color: '#3ecf8e', fillOpacity: .8 }).addTo(map).bindTooltip('Camp de base');
+const line = L.polyline([], { color: '#f2b632', weight: 5 }).addTo(map);
+const arrowIcon = h => L.divIcon({ className: 'arrow-icon', iconSize: [36, 36], iconAnchor: [18, 18],
+  html: `<svg viewBox="0 0 40 40" width="36" height="36" style="transform:rotate(${h}deg)"><path d="M20 3 L29 30 L20 23 L11 30 Z" fill="#f2b632" stroke="#000" stroke-width="1.5"/></svg>` });
+const me = L.marker([CAMP.lat, CAMP.lon], { icon: arrowIcon(0) }).addTo(map);
+let localTrack = [], distance = 0, follow = true;
+map.on('dragstart', () => { follow = false; });
+
+// ====== Placement du camp (position + orientation choisies sur la carte) ======
+// La balise calcule x/y en mètres depuis le camp ; ici on les fait pivoter et on les place
+// à l'endroit cliqué. Mémorisé dans le navigateur.
+let placement = null;
+try { placement = JSON.parse(localStorage.getItem('n2i-camp') || 'null'); } catch { placement = null; }
+let placingStep = 0, placeTmp = null, lastRawHdg = 0;
+function applyPlacement(p) {
+  if (!placement || typeof p.x !== 'number' || typeof p.y !== 'number') return p;
+  const d = placement.delta * Math.PI / 180, c = Math.cos(d), s = Math.sin(d);
+  const x = p.x * c + p.y * s, y = p.y * c - p.x * s;
+  const lat = placement.lat + y / 111320;
+  const lon = placement.lon + x / (111320 * Math.cos(placement.lat * Math.PI / 180));
+  return { ...p, x: +x.toFixed(2), y: +y.toFixed(2), lat: +lat.toFixed(7), lon: +lon.toFixed(7), hdg: +(((p.hdg || 0) + placement.delta + 360) % 360).toFixed(1) };
+}
+function bearing(a, b) {   // cap (degrés, sens horaire depuis le nord) de a vers b
+  const dx = (b.lng - a.lng) * 111320 * Math.cos(a.lat * Math.PI / 180), dy = (b.lat - a.lat) * 111320;
+  return (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+}
+function updatePlaceButton() {
+  $('btnPlace').textContent = placingStep ? 'Annuler le placement' : (placement ? 'Replacer le camp' : 'Placer le camp');
+}
+
+// ====== Interface ======
+function updateUI(p) {
+  $('vSteps').textContent = p.steps;
+  $('vHdg').textContent = `${Math.round(p.hdg)}° ${CARDINAUX[Math.round(p.hdg / 45) % 8]}`;
+  $('needle').style.transform = `rotate(${p.hdg}deg)`;
+  $('vAlt').innerHTML = `${p.alt.toFixed(1)} <small>m</small>`;
+  $('vMag').textContent = p.mag ? 'OK (recalage actif)' : 'Gyroscope seul';
+  $('vMag').style.color = p.mag ? 'var(--ok)' : 'var(--warn)';
+  me.setLatLng([p.lat, p.lon]);
+  me.setIcon(arrowIcon(p.hdg));
+}
+function addLocalPoint(p) {
+  if (p.ev === 'reset') {                      // le camp = point de départ envoyé par la balise
+    localTrack = []; distance = 0;
+    campMarker.setLatLng([p.lat, p.lon]);
+    map.setView([p.lat, p.lon], map.getZoom());
+  }
+  const last = localTrack[localTrack.length - 1];
+  if (last && last.steps === p.steps) return;
+  if (last) distance += haversine(last, p);
+  localTrack.push(p);
+  line.setLatLngs(localTrack.map(q => [q.lat, q.lon]));
+  $('vDist').innerHTML = `${distance < 1000 ? distance.toFixed(0) + ' <small>m</small>' : (distance / 1000).toFixed(2) + ' <small>km</small>'}`;
+  if (follow) map.panTo([p.lat, p.lon], { animate: true });
+}
+
+// ====== Envoi au QG, avec file d'attente hors ligne ======
+let queue = [];
+try { queue = JSON.parse(localStorage.getItem('n2i-queue') || '[]'); } catch { queue = []; }
+const saveQueue = () => { try { localStorage.setItem('n2i-queue', JSON.stringify(queue.slice(-5000))); } catch {} };
+let lastLiveSent = 0, flushing = false;
+
+function enqueue(p) {
+  const isMove = p.ev === 'step' || p.ev === 'reset';
+  if (!isMove && Date.now() - lastLiveSent < LIVE_EVERY_MS) return;
+  if (!isMove) lastLiveSent = Date.now();
+  queue.push({ ...p, sentAt: Date.now() });
+  saveQueue();
+}
+async function flush() {
+  if (flushing || queue.length === 0) return;
+  flushing = true;
+  const batch = queue.slice(0, 200);
+  try {
+    const r = await fetch(SERVER + '/api/positions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(batch) });
+    if (!r.ok) throw new Error(r.status);
+    queue.splice(0, batch.length);
+    saveQueue();
+  } catch {
+    /* hors réseau : on garde les points et on réessaiera */
+  }
+  flushing = false;
+  updateSyncChip();
+}
+let serverOk = null;
+async function ping() {
+  try { serverOk = (await fetch(SERVER + '/api/track', { method: 'GET' })).ok; } catch { serverOk = false; }
+  updateSyncChip();
+}
+function updateSyncChip() {
+  if (serverOk === false) setChip($('chipSync'), `Star Command : hors réseau (${queue.length} en attente)`, 'bad');
+  else if (queue.length > 5) setChip($('chipSync'), `Star Command : envoi… (${queue.length})`, 'warn');
+  else if (serverOk) setChip($('chipSync'), 'Star Command : synchronisé', 'ok');
+}
+setInterval(flush, 2000);
+setInterval(ping, 10000);
+ping();
+
+// ====== Messages venant de la balise (réelle ou simulée) ======
+function handleMessage(msg) {
+  if (msg.type === 'info') showBanner(msg.msg, msg.msg.startsWith('Calibration'));
+  else if (msg.type === 'calib') showBanner(msg.magOk ? 'Calibration OK : gyroscope + boussole' : 'Boussole non fiable : cap au gyroscope seul. Tourne bien la carte à plat pendant la calibration.');
+  else if (msg.type === 'pos') {
+    lastRawHdg = msg.hdg || 0;
+    const p = applyPlacement(msg);
+    updateUI(p); addLocalPoint(p); enqueue(p);
+  }
+}
+
+// ====== Web Serial ======
+let port = null, writer = null, sim = null;
+function setConnected(mode) {
+  $('btnCal').disabled = $('btnReset').disabled = !mode;
+  if (mode === 'serial') setChip($('chipBalise'), 'Balise : connectée', 'ok');
+  else if (mode === 'sim') setChip($('chipBalise'), 'Balise : simulation', 'warn');
+  else setChip($('chipBalise'), 'Balise : déconnectée', 'bad');
+}
+async function connectSerial() {
+  if (!('serial' in navigator)) { showBanner('Web Serial indisponible ici : ouvre ce cockpit dans Chrome ou Edge sur ordinateur (en https ou sur localhost).'); return; }
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+  } catch (e) { showBanner('Connexion annulée ou port occupé (ferme le moniteur série de l\'IDE Arduino).'); return; }
+  if (sim) { sim.stop(); sim = null; }
+  writer = port.writable.getWriter();
+  setConnected('serial');
+  showBanner('Balise connectée. Appuie sur « Recalibrer » (ou RESET sur la Nucleo) pour lancer la calibration.');
+  readLoop();
+}
+async function readLoop() {
+  const decoder = new TextDecoderStream();
+  port.readable.pipeTo(decoder.writable).catch(() => {});
+  const reader = decoder.readable.getReader();
+  let buf = '';
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += value;
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const lineTxt = buf.slice(0, i).trim();
+        buf = buf.slice(i + 1);
+        if (lineTxt.startsWith('{')) { try { handleMessage(JSON.parse(lineTxt)); } catch { /* ligne coupée */ } }
+      }
+    }
+  } catch { /* câble débranché */ }
+  setConnected(null);
+  showBanner('Balise déconnectée.');
+}
+async function sendCmd(c) {
+  if (sim) return sim.command(c);
+  if (writer) await writer.write(new TextEncoder().encode(c));
+}
+
+// ====== Simulation (même format que le firmware) ======
+class Simulation {
+  constructor(onMsg) { this.onMsg = onMsg; this.timers = []; this.reset(); }
+  reset() { this.x = 0; this.y = 0; this.steps = 0; this.hdg = 40; this.turn = 0; this.t0 = Date.now(); }
+  start() {
+    this.calibrate();
+    this.timers.push(setInterval(() => this.step(), 550));
+    this.timers.push(setInterval(() => this.emit('tick'), 1000));
+  }
+  stop() { this.timers.forEach(clearInterval); this.timers = []; }
+  calibrate() {
+    this.paused = true;
+    this.onMsg({ type: 'info', msg: 'Calibration 1/2 : pose la carte à plat et ne bouge plus (2 s)' });
+    setTimeout(() => this.onMsg({ type: 'info', msg: 'Calibration 2/2 : tourne lentement la carte à plat, 2 tours complets (12 s)' }), 1500);
+    setTimeout(() => { this.onMsg({ type: 'calib', magOk: true }); this.paused = false; this.reset(); this.emit('reset'); }, 4000);
+  }
+  command(c) { if (c === 'r') { this.reset(); this.emit('reset'); } if (c === 'c') this.calibrate(); }
+  step() {
+    if (this.paused) return;
+    if (Math.random() < 0.04) this.turn = (Math.random() - 0.5) * 30;   // l'explorateur change de direction
+    this.hdg = (this.hdg + this.turn * 0.3 + (Math.random() - 0.5) * 4 + 360) % 360;
+    this.turn *= 0.9;
+    this.x += STEP_LENGTH_M * Math.sin(this.hdg * Math.PI / 180);
+    this.y += STEP_LENGTH_M * Math.cos(this.hdg * Math.PI / 180);
+    this.steps++;
+    this.emit('step');
+  }
+  emit(ev) {
+    if (this.paused && ev !== 'reset') return;
+    const lat = CAMP.lat + this.y / 111320;
+    const lon = CAMP.lon + this.x / (111320 * Math.cos(CAMP.lat * Math.PI / 180));
+    const alt = CAMP.alt + 12 * Math.sin(this.y / 25) + 4 * Math.sin(this.x / 9);   // dunes
+    this.onMsg({ type: 'pos', ev, t: Date.now() - this.t0, steps: this.steps, hdg: +this.hdg.toFixed(1), x: +this.x.toFixed(2), y: +this.y.toFixed(2), lat: +lat.toFixed(7), lon: +lon.toFixed(7), alt: +alt.toFixed(1), mag: 1 });
+  }
+}
+
+// ====== Boutons ======
+$('btnConnect').onclick = connectSerial;
+$('btnSim').onclick = () => {
+  if (sim) { sim.stop(); sim = null; setConnected(port ? 'serial' : null); $('btnSim').textContent = 'Mode simulation'; return; }
+  sim = new Simulation(handleMessage);
+  sim.start();
+  setConnected('sim');
+  $('btnSim').textContent = 'Arrêter la simulation';
+};
+$('btnCal').onclick = () => sendCmd('c');
+$('btnReset').onclick = () => { follow = true; sendCmd('r'); };
+$('btnPlace').onclick = () => {
+  if (placingStep) { placingStep = 0; updatePlaceButton(); showBanner('Placement annulé.'); return; }
+  placingStep = 1; updatePlaceButton();
+  showBanner('1/2 : clique sur la carte à l\'endroit exact où tu te trouves.', true);
+};
+map.on('click', e => {
+  if (placingStep === 1) {
+    placeTmp = e.latlng; placingStep = 2;
+    showBanner('2/2 : tiens la carte devant toi, puis clique sur la carte dans la direction vers laquelle tu regardes (vers le bout du couloir par exemple).', true);
+  } else if (placingStep === 2) {
+    const b = bearing(placeTmp, e.latlng);
+    placement = { lat: placeTmp.lat, lon: placeTmp.lng, delta: (b - lastRawHdg + 360) % 360 };
+    try { localStorage.setItem('n2i-camp', JSON.stringify(placement)); } catch {}
+    placingStep = 0; updatePlaceButton();
+    follow = true;
+    sendCmd('r');   // le tracé repart du camp placé
+    showBanner('Camp placé et orienté. Tu peux marcher.');
+  }
+});
+updatePlaceButton();
+if ('serial' in navigator) navigator.serial.addEventListener('disconnect', () => setConnected(sim ? 'sim' : null));
+</script>
+</body>
+</html>

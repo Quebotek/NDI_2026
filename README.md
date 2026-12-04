@@ -12,7 +12,8 @@ Carte STM32N6 ──TCP 5050──> serveur Python ──> Postgres ──> page
 | Dossier | Contenu |
 |---|---|
 | [carteNPU](carteNPU/README.md) | Firmware de la carte (STM32N6, ThreadX, NetX Duo) |
-| [serveur](serveur/README.md) | Serveur TCP, base de données et page web (Docker) |
+| [serveur](serveur/README.md) | Serveur TCP, base de données et page web (Docker), simulateur de carte |
+| [cockpitUSB](cockpitUSB/README.md) | Secours sans réseau : suivi de la carte par USB (Web Serial) |
 | [modele_IA](modele_IA/modeleIA/README.md) | Modèle TensorFlow qui détecte un danger |
 
 ## Démarrer
@@ -21,6 +22,9 @@ Carte STM32N6 ──TCP 5050──> serveur Python ──> Postgres ──> page
 2. Mettre son adresse dans le [firmware](carteNPU/README.md), puis lancer la carte.
 3. Ouvrir http://localhost:8080 (ou l'adresse du serveur) : mesures brutes sur `/`,
    carte de suivi de l'explorateur sur `/qg`.
+
+Sans carte : `python3 serveur/simulateur_carte.py <adresse du serveur>` fait marcher un
+explorateur fictif. L'algorithme de la balise est expliqué dans [carteNPU/BALISE.md](carteNPU/BALISE.md).
 
 ## Ce qui reste à faire
 

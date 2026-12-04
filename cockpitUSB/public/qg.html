@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Command — suivi de l'explorateur</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root { --bg:#0f1b2d; --panel:#16263f; --line:#24395c; --text:#eef2f8; --muted:#9fb0c8; --sand:#f2b632; --ok:#3ecf8e; --bad:#ff5d5d; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; margin:0; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); display:grid; grid-template-columns:320px 1fr; }
+  aside { padding:16px; border-right:1px solid var(--line); overflow:auto; display:flex; flex-direction:column; gap:12px; }
+  h1 { font-size:20px; margin:0; } h1 span { color:var(--sand); }
+  .chip { display:inline-block; padding:6px 12px; border-radius:999px; border:1px solid var(--line); font-size:14px; }
+  .chip.ok { border-color:var(--ok); color:var(--ok); } .chip.bad { border-color:var(--bad); color:var(--bad); }
+  .stat { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
+  .label { color:var(--muted); font-size:13px; }
+  .value { font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .value small { font-size:14px; color:var(--muted); font-weight:500; }
+  #alert { display:none; padding:12px 14px; border-radius:12px; background:#4a1414; border:1px solid var(--bad); color:#ffd0d0; font-weight:600; }
+  canvas { width:100%; height:90px; background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+  button { font:inherit; font-weight:600; padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--text); cursor:pointer; }
+  button.danger { border-color:var(--bad); color:var(--bad); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  #map { height:100%; }
+  .arrow-icon { background:none; border:none; }
+  @media (max-width: 760px) { body { grid-template-columns:1fr; grid-template-rows:auto 60vh; } aside { border-right:none; border-bottom:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Star <span>Command</span></h1>
+  <div><span id="chipLink" class="chip">Connexion…</span></div>
+  <div id="alert" role="alert"></div>
+  <div class="stat"><div class="label">Pas depuis le camp</div><div class="value" id="vSteps">—</div></div>
+  <div class="stat"><div class="label">Distance parcourue</div><div class="value" id="vDist">—</div></div>
+  <div class="stat"><div class="label">Éloignement du camp</div><div class="value" id="vAway">—</div></div>
+  <div class="stat"><div class="label">Altitude · cap</div><div class="value" id="vAlt">—</div></div>
+  <div class="stat"><div class="label">Dernier signal</div><div class="value" id="vLast" style="font-size:20px">—</div></div>
+  <div><div class="label" style="margin-bottom:6px">Profil d'altitude</div><canvas id="profile" width="560" height="180"></canvas></div>
+  <div class="row">
+    <button id="btnCenter">Centrer sur l'explorateur</button>
+    <button id="btnClear" class="danger">Effacer le tracé</button>
+  </div>
+</aside>
+<div id="map"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const SERVER = new URLSearchParams(location.search).get('server') || '';
+let CAMP = { lat: 45.640392, lon: 5.875275 };   // remplacé par le point de départ du tracé
+const SILENCE_S = 30;   // au-delà, alerte « balise silencieuse »
+const $ = id => document.getElementById(id);
+const CARDINAUX = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+
+function haversine(a, b) {
+  const R = 6371000, toR = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * toR, dLon = (b.lon - a.lon) * toR;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const fmtDist = d => d < 1000 ? `${d.toFixed(0)} <small>m</small>` : `${(d / 1000).toFixed(2)} <small>km</small>`;
+
+// ====== Carte ======
+const map = L.map('map').setView([CAMP.lat, CAMP.lon], 18);
+const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 18, attribution: 'Imagerie © Esri' });
+const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap' });
+sat.addTo(map);
+L.control.layers({ 'Satellite': sat, 'Plan': osm }).addTo(map);
+L.control.scale({ imperial: false }).addTo(map);
+const campMarker = L.circleMarker([CAMP.lat, CAMP.lon], { radius: 9, color: '#3ecf8e', fillOpacity: .8 }).addTo(map).bindTooltip('Camp de base', { permanent: true, direction: 'right' });
+function setCamp(p) {
+  if (!p) return;
+  CAMP = { lat: p.lat, lon: p.lon };
+  campMarker.setLatLng([p.lat, p.lon]);
+}
+const line = L.polyline([], { color: '#f2b632', weight: 5 }).addTo(map);
+const arrowIcon = h => L.divIcon({ className: 'arrow-icon', iconSize: [40, 40], iconAnchor: [20, 20],
+  html: `<svg viewBox="0 0 40 40" width="40" height="40" style="transform:rotate(${h || 0}deg)"><path d="M20 3 L29 30 L20 23 L11 30 Z" fill="#f2b632" stroke="#000" stroke-width="1.5"/></svg>` });
+const me = L.marker([CAMP.lat, CAMP.lon], { icon: arrowIcon(0) }).addTo(map);
+
+// ====== Données ======
+let track = [], live = null, distance = 0, follow = true;
+map.on('dragstart', () => { follow = false; });
+
+function recompute() {
+  distance = 0;
+  for (let i = 1; i < track.length; i++) distance += haversine(track[i - 1], track[i]);
+  line.setLatLngs(track.map(p => [p.lat, p.lon]));
+  drawProfile();
+  render();
+}
+function addPoint(p) {
+  const last = track[track.length - 1];
+  if (last) distance += haversine(last, p);
+  track.push(p);
+  line.addLatLng([p.lat, p.lon]);
+  drawProfile();
+}
+function render() {
+  if (!live) { ['vSteps', 'vDist', 'vAway', 'vAlt'].forEach(id => $(id).textContent = '—'); return; }
+  $('vSteps').textContent = live.steps ?? '—';
+  $('vDist').innerHTML = fmtDist(distance);
+  $('vAway').innerHTML = fmtDist(haversine(CAMP, live));
+  const hdg = live.hdg ?? 0;
+  $('vAlt').innerHTML = `${live.alt != null ? live.alt.toFixed(1) : '—'} <small>m · ${Math.round(hdg)}° ${CARDINAUX[Math.round(hdg / 45) % 8]}</small>`;
+  me.setLatLng([live.lat, live.lon]);
+  me.setIcon(arrowIcon(hdg));
+  if (follow) map.panTo([live.lat, live.lon]);
+}
+function drawProfile() {
+  const c = $('profile'), g = c.getContext('2d');
+  g.clearRect(0, 0, c.width, c.height);
+  const alts = track.map(p => p.alt).filter(a => a != null);
+  if (alts.length < 2) return;
+  const min = Math.min(...alts), max = Math.max(...alts), span = Math.max(max - min, 1);
+  g.strokeStyle = '#f2b632'; g.lineWidth = 3; g.beginPath();
+  alts.forEach((a, i) => {
+    const x = 10 + (i / (alts.length - 1)) * (c.width - 20);
+    const y = c.height - 20 - ((a - min) / span) * (c.height - 40);
+    i ? g.lineTo(x, y) : g.moveTo(x, y);
+  });
+  g.stroke();
+  g.fillStyle = '#9fb0c8'; g.font = '22px system-ui';
+  g.fillText(`${max.toFixed(0)} m`, 12, 24);
+  g.fillText(`${min.toFixed(0)} m`, 12, c.height - 4);
+}
+
+// ====== Alerte « balise silencieuse » ======
+setInterval(() => {
+  if (!live) return;
+  const age = (Date.now() - (live._localAt || live.receivedAt)) / 1000;
+  $('vLast').textContent = age < 5 ? 'à l\'instant' : `il y a ${Math.round(age)} s`;
+  const a = $('alert');
+  if (age > SILENCE_S) { a.style.display = 'block'; a.textContent = `⚠ Balise silencieuse depuis ${Math.round(age)} s : contacter l'explorateur.`; }
+  else a.style.display = 'none';
+}, 1000);
+
+// ====== Chargement + temps réel ======
+async function load() {
+  const r = await fetch(SERVER + '/api/track');
+  const data = await r.json();
+  track = data.track || [];
+  if (track.length) setCamp(track[0]); else if (data.live) setCamp(data.live);
+  live = data.live;
+  recompute();
+  if (track.length) map.fitBounds(line.getBounds(), { maxZoom: 19, padding: [40, 40] });
+}
+function connectStream() {
+  const es = new EventSource(SERVER + '/api/stream');
+  es.addEventListener('hello', () => { $('chipLink').textContent = 'Liaison balise : en direct'; $('chipLink').className = 'chip ok'; });
+  es.addEventListener('point', e => addPoint(JSON.parse(e.data)));
+  es.addEventListener('live', e => { live = JSON.parse(e.data); live._localAt = Date.now(); render(); });
+  es.addEventListener('reset', e => { const p = JSON.parse(e.data); track = [p]; setCamp(p); follow = true; recompute(); map.setView([p.lat, p.lon], 19); });
+  es.addEventListener('clear', () => { track = []; live = null; recompute(); });
+  es.onerror = () => { $('chipLink').textContent = 'Liaison coupée, reconnexion…'; $('chipLink').className = 'chip bad'; };
+}
+
+$('btnCenter').onclick = () => { follow = true; if (live) map.setView([live.lat, live.lon], 19); };
+let clearArmed = false;
+$('btnClear').onclick = async () => {
+  if (!clearArmed) { clearArmed = true; $('btnClear').textContent = 'Confirmer l\'effacement'; setTimeout(() => { clearArmed = false; $('btnClear').textContent = 'Effacer le tracé'; }, 3000); return; }
+  clearArmed = false; $('btnClear').textContent = 'Effacer le tracé';
+  await fetch(SERVER + '/api/track', { method: 'DELETE' });
+};
+
+load().catch(() => {}).finally(connectStream);
+</script>
+</body>
+</html>
