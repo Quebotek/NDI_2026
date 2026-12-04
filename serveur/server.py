@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serveur de test pour la carte (protocole : tcp_protocol.h).
+"""Serveur de test pour la carte (protocole : carteNPU/NDI2026/TCP_Protocol/tcp_protocol.h).
 
 Usage : python3 server.py [ip_ecoute] [port]     (defaut : 192.168.2.1 5050)
 Commandes au clavier : infer, config, calibrate, reboot (+ texte optionnel), quit
