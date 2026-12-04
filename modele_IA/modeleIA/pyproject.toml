@@ -1,13 +1,15 @@
 [project]
 name = "modeleia"
 version = "0.1.0"
-description = "Add your description here"
+description = "Détecte si un aventurier est en danger à partir de ses capteurs"
 readme = "README.md"
 authors = [
     { name = "Albert Kulas", email = "a.kulas2005@gmail.com" }
 ]
-requires-python = ">=3.9"
-dependencies = []
+requires-python = ">=3.9,<3.13"
+dependencies = [
+    "tensorflow>=2.20.0",
+]
 
 [project.scripts]
 modeleia = "modeleia:main"
