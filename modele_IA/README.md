@@ -1,8 +1,7 @@
 # Prévision météo à 3 h
 
 [prevision_meteo.ipynb](prevision_meteo.ipynb) entraîne le modèle qui tourne sur la carte, avec
-les relevés de Météo-France de 2017 à 2026
-([l'ouvrir dans Colab](https://colab.research.google.com/drive/1g4oYUNkgWrgwOS-gvnzmX9HDhLUD4I2p)).
+les relevés de Météo-France de 2017 à 2026.
 
 À partir de la température, de l'humidité, de la pression, de sa variation sur 3 h et de
 l'altitude, il estime le risque de brouillard, de pluie, de neige ou d'orage.
