@@ -1,69 +1,93 @@
 /**
  * @file sensors.c
- * @brief Envoi périodique des mesures des capteurs au serveur (télémétrie TCP)
+ * @brief Balise de l'explorateur : capteurs du shield X-NUCLEO-IKS4A1 + télémétrie TCP
+ *
+ * Le thread capteurs fait tourner la navigation à l'estime de balise.c
+ * (podomètre + gyroscope + boussole + baromètre, I2C1 sur D14/D15) et envoie
+ * chaque seconde la position et les mesures au serveur (MSG_TELEMETRY, JSON).
+ *
+ * Au démarrage : poser la carte immobile 2 s, puis lui faire faire 2 tours
+ * à plat (calibration de la boussole, ~12 s). LED verte = calibration finie.
+ * Commande serveur « calibrate » : recalibration ; « calibrate reset » : retour au camp.
  */
 
 #include "sensors.h"
 #include "../../../TCP_Protocol/tcp_protocol.h"
+#include "balise.h"
 #include "main.h"
-#include "nx_api.h"
+#include "tx_api.h"
 #include <stdio.h>
-#include <stdlib.h>
 
-#define SEND_PERIOD     (2 * NX_IP_PERIODIC_RATE)  /* 2 secondes */
-
-/* Valeurs entières : le printf de newlib-nano ne gère pas les flottants */
-typedef struct {
-    int altitude;       /* cm */
-    int humidity;       /* 0,01 % */
-    int temperature;    /* 0,01 °C */
-    int magneto[3];     /* mgauss (x, y, z) */
-    int steps;          /* nombre de pas depuis le démarrage */
-    int gyro[3];        /* mdps (x, y, z) */
-} SensorData_t;
+#define SEND_PERIOD_MS  1000u   /* une trame de télémétrie par seconde */
 
 static TX_THREAD sensors_thread;
-static ULONG sensors_thread_stack[1024];  /* 4KB */
-static unsigned int seed;
+static ULONG sensors_thread_stack[2048];  /* 8 Ko : calculs flottants + snprintf */
 
-static int random_between(int min, int max) {
-    return min + rand_r(&seed) % (max - min + 1);
+/* Remplace la version HAL_Delay (faible) de balise.c : on rend la main
+   à ThreadX pour que le réseau continue de tourner pendant les attentes. */
+void balise_delay_ms(uint32_t ms) {
+    ULONG ticks = (ULONG)((ms * TX_TIMER_TICKS_PER_SECOND + 999u) / 1000u);
+    tx_thread_sleep(ticks ? ticks : 1);
 }
 
-/* TODO: remplacer les valeurs aléatoires par la lecture des vrais capteurs */
-static void read_sensors(SensorData_t *data) {
-    data->altitude = random_between(20000, 30000);
-    data->humidity = random_between(3000, 7000);
-    data->temperature = random_between(-500, 3000);
-    data->steps += random_between(0, 4);
-    for (int i = 0; i < 3; i++) {
-        data->magneto[i] = random_between(-500, 500);
-        data->gyro[i] = random_between(-10000, 10000);
-    }
+/* Arrondi d'un flottant en entier mis à l'échelle (printf de newlib-nano sans flottants) */
+static long scaled(double v, double scale) {
+    double s = v * scale;
+    return (long)(s >= 0.0 ? s + 0.5 : s - 0.5);
+}
+
+static void send_telemetry(void) {
+    BaliseData d;
+    char hum[16];
+    char json[384];
+
+    balise_get_data(&d);
+    if (d.humidity >= 0.0f) snprintf(hum, sizeof(hum), "%lde-2", scaled(d.humidity, 100.0));
+    else snprintf(hum, sizeof(hum), "null");
+
+    /* "2350e-2" est un nombre JSON valide : 23.50 */
+    snprintf(json, sizeof(json),
+             "{\"alt\":%lde-2,\"hum\":%s,\"temp\":%lde-2,"
+             "\"mag\":[%ld,%ld,%ld],\"steps\":%lu,\"gyro\":[%ld,%ld,%ld],"
+             "\"lat\":%lde-7,\"lon\":%lde-7,\"x\":%lde-2,\"y\":%lde-2,\"hdg\":%lde-1,"
+             "\"mov\":%d,\"magok\":%d}",
+             scaled(d.altitude, 100.0), hum, scaled(d.temperature, 100.0),
+             (long)d.mag[0], (long)d.mag[1], (long)d.mag[2], (unsigned long)d.steps,
+             (long)d.gyro[0], (long)d.gyro[1], (long)d.gyro[2],
+             scaled(d.lat, 1e7), scaled(d.lon, 1e7), scaled(d.x, 100.0), scaled(d.y, 100.0),
+             scaled(d.heading, 10.0), d.moving, d.compass);
+    TCP_SendTelemetry(json);  /* sans effet si le serveur n'est pas connecté */
+}
+
+/* Commande MSG_CMD_CALIBRATE reçue du serveur (thread TCP) : exécutée par le thread capteurs */
+static void on_calibrate(uint8_t *payload, uint16_t len) {
+    if (len > 0 && (payload[0] == 'r' || payload[0] == 'R')) balise_command('r');  /* "reset" */
+    else balise_command('c');
 }
 
 static VOID sensors_thread_entry(ULONG thread_input) {
-    static SensorData_t data;
-    char json[256];
-
     (void)thread_input;
-    seed = HAL_GetTick();
 
+    balise_set_serial(1);  /* le cockpit USB (Web Serial) reste utilisable en secours */
+    balise_init();         /* capteurs + calibration */
+
+    uint32_t last_send = HAL_GetTick();
     while (1) {
-        read_sensors(&data);
-        /* "2350e-2" est un nombre JSON valide : 23.50 */
-        snprintf(json, sizeof(json),
-                 "{\"alt\":%de-2,\"hum\":%de-2,\"temp\":%de-2,"
-                 "\"mag\":[%d,%d,%d],\"steps\":%d,\"gyro\":[%d,%d,%d]}",
-                 data.altitude, data.humidity, data.temperature,
-                 data.magneto[0], data.magneto[1], data.magneto[2], data.steps,
-                 data.gyro[0], data.gyro[1], data.gyro[2]);
-        TCP_SendTelemetry(json);  /* sans effet si le serveur n'est pas connecté */
-        tx_thread_sleep(SEND_PERIOD);
+        balise_loop();     /* cadencée à 20 ms en interne */
+        uint32_t now = HAL_GetTick();
+        if (now - last_send >= SEND_PERIOD_MS) {
+            last_send = now;
+            send_telemetry();
+        }
+        tx_thread_sleep(1);  /* 10 ms */
     }
 }
 
 void Sensors_Init(void) {
+    /* Seule la calibration est gérée ici : si un autre module enregistre
+       infer/config, l'appel doit aussi passer on_calibrate. */
+    TCP_RegisterCallbacks(NULL, NULL, on_calibrate);
+
     if (tx_thread_create(&sensors_thread, "Sensors Thread", sensors_thread_entry, 0,
                          sensors_thread_stack, sizeof(sensors_thread_stack),
                          12, 12, TX_NO_TIME_SLICE, TX_AUTO_START) != TX_SUCCESS) {

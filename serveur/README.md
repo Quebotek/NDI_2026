@@ -23,13 +23,26 @@ docker compose up -d --build
 La page est sur http://localhost:8080. Elle se met à jour toutes les 5 secondes.
 `GET /api/mesures` renvoie les 50 dernières mesures en JSON.
 
+La carte de suivi de l'explorateur (« Star Command ») est sur http://localhost:8080/qg :
+tracé sur fond satellite, pas, distance, éloignement du camp, altitude, cap, température,
+humidité, profil d'altitude, et une alerte si la balise se tait plus de 30 s.
+Elle interroge `GET /api/trace` toutes les 2 secondes : les points depuis le dernier départ
+(un départ = le compteur de pas revient à zéro). `GET /api/trace?depuis=<id>` renvoie
+seulement les points suivants.
+
 ## Envoyer une commande à la carte
 
 ```bash
 docker compose attach tcp-server
 ```
 
-Taper `infer`, `config`, `calibrate` ou `reboot`. Pour l'instant, la carte ne gère que `reboot`.
+Taper `infer`, `config`, `calibrate` ou `reboot`. La carte gère :
+
+| Commande | Effet |
+|---|---|
+| `camp` | Retour au camp : position et pas remis à zéro, nouveau tracé sur `/qg` |
+| `calibrate` | Recalibration : la carte immobile 2 s, puis 2 tours à plat (~12 s) |
+| `reboot` | Redémarrage |
 Pour sortir : `Ctrl-P` puis `Ctrl-Q` (`quit` et `Ctrl-C` redémarrent le serveur).
 
 ## Base de données
@@ -39,6 +52,9 @@ docker compose exec db psql -U ndi
 ```
 
 La table `mesures_capteurs` est créée par [init.sql](init.sql) **au premier démarrage seulement**.
+Sur une base existante, `server.py` ajoute lui-même au démarrage les colonnes de la balise
+(`latitude`, `longitude`, `pos_x`, `pos_y`, `cap`, `en_mouvement`, `boussole`) : les mesures
+déjà enregistrées sont conservées.
 Après une modification de ce fichier, il faut recréer la base, ce qui **efface toutes les mesures** :
 
 ```bash
