@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mesures capteurs</title>
+</head>
+<body>
+<h1>Mesures capteurs</h1>
+<p id="etat">Chargement...</p>
+<table border="1" id="tableau"></table>
+<script>
+const COLONNES = ["date_mesure", "altitude", "humidite", "temperature",
+                  "mag_x", "mag_y", "mag_z", "pas", "gyro_x", "gyro_y", "gyro_z"];
+
+async function charger() {
+  const etat = document.getElementById("etat");
+  try {
+    const reponse = await fetch("/api/mesures");
+    if (!reponse.ok) throw new Error("HTTP " + reponse.status);
+    const mesures = await reponse.json();
+
+    const tableau = document.getElementById("tableau");
+    tableau.innerHTML = "";
+    const entete = tableau.insertRow();
+    for (const nom of COLONNES) entete.insertCell().textContent = nom;
+    for (const m of mesures) {
+      const ligne = tableau.insertRow();
+      for (const nom of COLONNES) ligne.insertCell().textContent = m[nom];
+    }
+    etat.textContent = mesures.length + " mesures (mise à jour : " + new Date().toLocaleTimeString() + ")";
+  } catch (e) {
+    etat.textContent = "Erreur : " + e.message;
+  }
+}
+
+charger();
+setInterval(charger, 5000);
+</script>
+</body>
+</html>

@@ -7,11 +7,13 @@ Dependance : pip install "psycopg[binary]"
 Commandes au clavier : infer, config, calibrate, reboot (+ texte optionnel), quit
 """
 import json
+import os
 import socket
 import struct
 import sys
 import threading
 import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import psycopg
 
@@ -67,6 +69,38 @@ def save(data):
         log("mesure non enregistree :", repr(error))
 
 
+class Web(BaseHTTPRequestHandler):
+    """HTTP minimal : GET / -> index.html, GET /api/mesures -> JSON."""
+
+    def reply(self, code, content_type, body):
+        self.send_response(code)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        path = self.path.split("?")[0]
+        if path == "/":
+            with open(os.path.join(os.path.dirname(__file__), "index.html"), "rb") as f:
+                self.reply(200, "text/html; charset=utf-8", f.read())
+        elif path == "/api/mesures":
+            try:
+                with psycopg.connect() as db:
+                    cur = db.execute("SELECT * FROM mesures_capteurs ORDER BY date_mesure DESC LIMIT 50")
+                    names = [c.name for c in cur.description]
+                    rows = [dict(zip(names, r)) for r in cur.fetchall()]
+                self.reply(200, "application/json", json.dumps(rows, default=str).encode())
+            except psycopg.Error as error:
+                log("lecture impossible :", repr(error))
+                self.reply(500, "application/json", b'{"erreur": "base indisponible"}')
+        else:
+            self.reply(404, "text/plain", b"introuvable")
+
+    def log_message(self, *args):  # pas de log par requete
+        pass
+
+
 def handle(conn, addr):
     global client
     conn.settimeout(90)  # la carte envoie un keepalive toutes les 30 s
@@ -99,6 +133,10 @@ def main():
     server = socket.create_server((host, port))
     log(f"ecoute sur {host}:{port}")
     threading.Thread(target=accept_loop, args=(server,), daemon=True).start()
+    web_port = int(os.environ.get("HTTP_PORT", 8080))
+    web = ThreadingHTTPServer((host, web_port), Web)
+    threading.Thread(target=web.serve_forever, daemon=True).start()
+    log(f"web sur http://{host}:{web_port}")
 
     for line in sys.stdin:
         name, _, payload = line.strip().partition(" ")
