@@ -3,13 +3,13 @@ services:
     build: .
     ports:
       - "5050:5050"
-      - "8080:8080"
-    environment:
+    environment: &pg
       PGHOST: db
       PGUSER: ndi
       PGDATABASE: ndi
       PGPASSWORD: ${POSTGRES_PASSWORD:?a definir dans serveur/.env}
       PGCONNECT_TIMEOUT: 5
+      TZ: Europe/Paris
     depends_on:
       db:
         condition: service_healthy
@@ -18,8 +18,20 @@ services:
     stdin_open: true   # pour taper des commandes avec "docker attach"
     tty: true
 
-  db:   # pas de "ports" : accessible uniquement par tcp-server
+  web:
+    build: ./web
+    ports:
+      - "8080:8080"
+    environment: *pg
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    init: true
+
+  db:   # pas de "ports" : accessible uniquement par tcp-server et web
     image: postgres:17-alpine
+    command: postgres -c timezone=Europe/Paris
     environment:
       POSTGRES_USER: ndi
       POSTGRES_DB: ndi
