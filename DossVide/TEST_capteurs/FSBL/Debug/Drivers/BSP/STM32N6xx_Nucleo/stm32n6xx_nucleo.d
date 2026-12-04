@@ -1,6 +1,6 @@
 Drivers/BSP/STM32N6xx_Nucleo/stm32n6xx_nucleo.o: \
- /Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/BSP/STM32N6xx_Nucleo/stm32n6xx_nucleo.c \
- /Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/BSP/STM32N6xx_Nucleo/stm32n6xx_nucleo.h \
+ /Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/BSP/STM32N6xx_Nucleo/stm32n6xx_nucleo.c \
+ /Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/BSP/STM32N6xx_Nucleo/stm32n6xx_nucleo.h \
  ../Core/Inc/stm32n6xx_nucleo_conf.h \
  ../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_hal.h \
  ../Core/Inc/stm32n6xx_hal_conf.h \
@@ -32,8 +32,8 @@ Drivers/BSP/STM32N6xx_Nucleo/stm32n6xx_nucleo.o: \
  ../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_hal_pwr_ex.h \
  ../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_hal_uart.h \
  ../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_hal_uart_ex.h \
- /Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/BSP/STM32N6xx_Nucleo/stm32n6xx_nucleo_errno.h
-/Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/BSP/STM32N6xx_Nucleo/stm32n6xx_nucleo.h:
+ /Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/BSP/STM32N6xx_Nucleo/stm32n6xx_nucleo_errno.h
+/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/BSP/STM32N6xx_Nucleo/stm32n6xx_nucleo.h:
 ../Core/Inc/stm32n6xx_nucleo_conf.h:
 ../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_hal.h:
 ../Core/Inc/stm32n6xx_hal_conf.h:
@@ -65,4 +65,4 @@ Drivers/BSP/STM32N6xx_Nucleo/stm32n6xx_nucleo.o: \
 ../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_hal_pwr_ex.h:
 ../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_hal_uart.h:
 ../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_hal_uart_ex.h:
-/Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/BSP/STM32N6xx_Nucleo/stm32n6xx_nucleo_errno.h:
+/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/BSP/STM32N6xx_Nucleo/stm32n6xx_nucleo_errno.h:

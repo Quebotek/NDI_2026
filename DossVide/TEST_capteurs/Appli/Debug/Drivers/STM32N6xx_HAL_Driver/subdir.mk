@@ -5,17 +5,17 @@
 
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
-/Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal.c \
-/Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_cortex.c \
-/Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma.c \
-/Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma_ex.c \
-/Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_exti.c \
-/Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_gpio.c \
-/Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_pwr.c \
-/Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_pwr_ex.c \
-/Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_rcc.c \
-/Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_rcc_ex.c \
-/Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_rif.c 
+/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal.c \
+/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_cortex.c \
+/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma.c \
+/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma_ex.c \
+/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_exti.c \
+/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_gpio.c \
+/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_pwr.c \
+/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_pwr_ex.c \
+/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_rcc.c \
+/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_rcc_ex.c \
+/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_rif.c 
 
 OBJS += \
 ./Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal.o \
@@ -45,27 +45,27 @@ C_DEPS += \
 
 
 # Each subdirectory must supply rules for building sources it contributes
-Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal.o: /Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
+Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal.o: /Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
 	arm-none-eabi-gcc "$<" -mcpu=cortex-m55 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32N657xx -c -I../Core/Inc -I../../Secure_nsclib -I../../Drivers/STM32N6xx_HAL_Driver/Inc -I../../Drivers/CMSIS/Device/ST/STM32N6xx/Include -I../../Drivers/STM32N6xx_HAL_Driver/Inc/Legacy -I../../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -ftls-model=local-exec -mcmse -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -o "$@"
-Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_cortex.o: /Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_cortex.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
+Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_cortex.o: /Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_cortex.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
 	arm-none-eabi-gcc "$<" -mcpu=cortex-m55 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32N657xx -c -I../Core/Inc -I../../Secure_nsclib -I../../Drivers/STM32N6xx_HAL_Driver/Inc -I../../Drivers/CMSIS/Device/ST/STM32N6xx/Include -I../../Drivers/STM32N6xx_HAL_Driver/Inc/Legacy -I../../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -ftls-model=local-exec -mcmse -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -o "$@"
-Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_dma.o: /Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
+Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_dma.o: /Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
 	arm-none-eabi-gcc "$<" -mcpu=cortex-m55 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32N657xx -c -I../Core/Inc -I../../Secure_nsclib -I../../Drivers/STM32N6xx_HAL_Driver/Inc -I../../Drivers/CMSIS/Device/ST/STM32N6xx/Include -I../../Drivers/STM32N6xx_HAL_Driver/Inc/Legacy -I../../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -ftls-model=local-exec -mcmse -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -o "$@"
-Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_dma_ex.o: /Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma_ex.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
+Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_dma_ex.o: /Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_dma_ex.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
 	arm-none-eabi-gcc "$<" -mcpu=cortex-m55 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32N657xx -c -I../Core/Inc -I../../Secure_nsclib -I../../Drivers/STM32N6xx_HAL_Driver/Inc -I../../Drivers/CMSIS/Device/ST/STM32N6xx/Include -I../../Drivers/STM32N6xx_HAL_Driver/Inc/Legacy -I../../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -ftls-model=local-exec -mcmse -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -o "$@"
-Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_exti.o: /Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_exti.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
+Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_exti.o: /Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_exti.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
 	arm-none-eabi-gcc "$<" -mcpu=cortex-m55 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32N657xx -c -I../Core/Inc -I../../Secure_nsclib -I../../Drivers/STM32N6xx_HAL_Driver/Inc -I../../Drivers/CMSIS/Device/ST/STM32N6xx/Include -I../../Drivers/STM32N6xx_HAL_Driver/Inc/Legacy -I../../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -ftls-model=local-exec -mcmse -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -o "$@"
-Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_gpio.o: /Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_gpio.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
+Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_gpio.o: /Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_gpio.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
 	arm-none-eabi-gcc "$<" -mcpu=cortex-m55 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32N657xx -c -I../Core/Inc -I../../Secure_nsclib -I../../Drivers/STM32N6xx_HAL_Driver/Inc -I../../Drivers/CMSIS/Device/ST/STM32N6xx/Include -I../../Drivers/STM32N6xx_HAL_Driver/Inc/Legacy -I../../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -ftls-model=local-exec -mcmse -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -o "$@"
-Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_pwr.o: /Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_pwr.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
+Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_pwr.o: /Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_pwr.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
 	arm-none-eabi-gcc "$<" -mcpu=cortex-m55 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32N657xx -c -I../Core/Inc -I../../Secure_nsclib -I../../Drivers/STM32N6xx_HAL_Driver/Inc -I../../Drivers/CMSIS/Device/ST/STM32N6xx/Include -I../../Drivers/STM32N6xx_HAL_Driver/Inc/Legacy -I../../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -ftls-model=local-exec -mcmse -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -o "$@"
-Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_pwr_ex.o: /Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_pwr_ex.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
+Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_pwr_ex.o: /Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_pwr_ex.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
 	arm-none-eabi-gcc "$<" -mcpu=cortex-m55 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32N657xx -c -I../Core/Inc -I../../Secure_nsclib -I../../Drivers/STM32N6xx_HAL_Driver/Inc -I../../Drivers/CMSIS/Device/ST/STM32N6xx/Include -I../../Drivers/STM32N6xx_HAL_Driver/Inc/Legacy -I../../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -ftls-model=local-exec -mcmse -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -o "$@"
-Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_rcc.o: /Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_rcc.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
+Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_rcc.o: /Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_rcc.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
 	arm-none-eabi-gcc "$<" -mcpu=cortex-m55 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32N657xx -c -I../Core/Inc -I../../Secure_nsclib -I../../Drivers/STM32N6xx_HAL_Driver/Inc -I../../Drivers/CMSIS/Device/ST/STM32N6xx/Include -I../../Drivers/STM32N6xx_HAL_Driver/Inc/Legacy -I../../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -ftls-model=local-exec -mcmse -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -o "$@"
-Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_rcc_ex.o: /Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_rcc_ex.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
+Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_rcc_ex.o: /Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_rcc_ex.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
 	arm-none-eabi-gcc "$<" -mcpu=cortex-m55 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32N657xx -c -I../Core/Inc -I../../Secure_nsclib -I../../Drivers/STM32N6xx_HAL_Driver/Inc -I../../Drivers/CMSIS/Device/ST/STM32N6xx/Include -I../../Drivers/STM32N6xx_HAL_Driver/Inc/Legacy -I../../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -ftls-model=local-exec -mcmse -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -o "$@"
-Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_rif.o: /Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_rif.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
+Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_rif.o: /Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_rif.c Drivers/STM32N6xx_HAL_Driver/subdir.mk
 	arm-none-eabi-gcc "$<" -mcpu=cortex-m55 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32N657xx -c -I../Core/Inc -I../../Secure_nsclib -I../../Drivers/STM32N6xx_HAL_Driver/Inc -I../../Drivers/CMSIS/Device/ST/STM32N6xx/Include -I../../Drivers/STM32N6xx_HAL_Driver/Inc/Legacy -I../../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -ftls-model=local-exec -mcmse -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -o "$@"
 
 clean: clean-Drivers-2f-STM32N6xx_HAL_Driver

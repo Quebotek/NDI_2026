@@ -64,8 +64,8 @@ all: main-build
 main-build: TEST_capteurs_FSBL.elf secondary-outputs
 
 # Tool invocations
-TEST_capteurs_FSBL.elf TEST_capteurs_FSBL.map: $(OBJS) $(USER_OBJS) /Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/FSBL/STM32N657X0HXQ_AXISRAM2_fsbl.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "TEST_capteurs_FSBL.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m55 -T"/Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/FSBL/STM32N657X0HXQ_AXISRAM2_fsbl.ld" --specs=nosys.specs -Wl,-Map="TEST_capteurs_FSBL.map" -Wl,--gc-sections -static -Wl,--cmse-implib -Wl,--out-implib=./secure_nsclib.o -z noexecstack --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+TEST_capteurs_FSBL.elf TEST_capteurs_FSBL.map: $(OBJS) $(USER_OBJS) /Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/FSBL/STM32N657X0HXQ_AXISRAM2_fsbl.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "TEST_capteurs_FSBL.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m55 -T"/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/FSBL/STM32N657X0HXQ_AXISRAM2_fsbl.ld" --specs=nosys.specs -Wl,-Map="TEST_capteurs_FSBL.map" -Wl,--gc-sections -static -Wl,--cmse-implib -Wl,--out-implib=./secure_nsclib.o -z noexecstack --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 

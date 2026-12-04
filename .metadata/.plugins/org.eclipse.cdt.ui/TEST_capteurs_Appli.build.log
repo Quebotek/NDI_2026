@@ -1,0 +1,10 @@
+06:53:21 **** Incremental Build of configuration Debug for project TEST_capteurs_Appli ****
+make -j7 all 
+arm-none-eabi-size  TEST_capteurs_Appli.elf 
+   text	   data	    bss	    dec	    hex	filename
+   3712	     20	   2604	   6336	   18c0	TEST_capteurs_Appli.elf
+Finished building: default.size.stdout
+ 
+
+06:53:21 Build Finished. 0 errors, 0 warnings. (took 84ms)
+

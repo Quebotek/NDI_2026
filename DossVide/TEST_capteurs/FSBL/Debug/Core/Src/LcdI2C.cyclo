@@ -1,0 +1,8 @@
+../Core/Src/LcdI2C.c:10:13:LCD_WriteNibble	1
+../Core/Src/LcdI2C.c:23:13:LCD_SendByte	1
+../Core/Src/LcdI2C.c:29:13:LCD_SendCmd	3
+../Core/Src/LcdI2C.c:38:6:LCD_Init	1
+../Core/Src/LcdI2C.c:59:6:LCD_Clear	1
+../Core/Src/LcdI2C.c:64:6:LCD_SetCursor	2
+../Core/Src/LcdI2C.c:70:6:LCD_Print	2
+../Core/Src/LcdI2C.c:78:6:LCD_PrintSensors	3

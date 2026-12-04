@@ -1,5 +1,5 @@
 Drivers/STM32N6xx_HAL_Driver/stm32n6xx_hal_usart.o: \
- /Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_usart.c \
+ /Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Drivers/STM32N6xx_HAL_Driver/Src/stm32n6xx_hal_usart.c \
  ../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_hal.h \
  ../Core/Inc/stm32n6xx_hal_conf.h \
  ../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_hal_rcc.h \

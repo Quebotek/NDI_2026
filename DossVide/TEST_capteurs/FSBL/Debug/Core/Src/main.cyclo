@@ -1,7 +1,7 @@
 ../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_ll_bus.h:1407:22:LL_AHB4_GRP1_EnableClock	1
-../Core/Src/main.c:62:5:main	9
-../Core/Src/main.c:202:6:SystemClock_Config	9
-../Core/Src/main.c:304:13:MX_I2C1_Init	4
-../Core/Src/main.c:352:13:MX_GPIO_Init	1
-../Core/Src/main.c:414:6:BSP_PB_Callback	2
-../Core/Src/main.c:427:6:Error_Handler	1
+../Core/Src/main.c:63:5:main	10
+../Core/Src/main.c:218:6:SystemClock_Config	9
+../Core/Src/main.c:320:13:MX_I2C1_Init	4
+../Core/Src/main.c:368:13:MX_GPIO_Init	1
+../Core/Src/main.c:430:6:BSP_PB_Callback	2
+../Core/Src/main.c:443:6:Error_Handler	1

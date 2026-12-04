@@ -1,0 +1,10 @@
+06:58:14 **** Incremental Build of configuration Debug for project TEST_capteurs_FSBL ****
+make -j7 all 
+arm-none-eabi-size  TEST_capteurs_FSBL.elf 
+   text	   data	    bss	    dec	    hex	filename
+  63516	    144	   3344	  67004	  105bc	TEST_capteurs_FSBL.elf
+Finished building: default.size.stdout
+ 
+
+06:58:14 Build Finished. 0 errors, 0 warnings. (took 72ms)
+

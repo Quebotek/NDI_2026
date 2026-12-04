@@ -1,0 +1,102 @@
+#include "LcdI2C.h"
+#include <stdio.h>
+
+extern I2C_HandleTypeDef hi2c1;
+
+#define LCD_BACKLIGHT   0x08
+#define LCD_ENABLE      0x04
+#define LCD_RS          0x01
+
+static void LCD_WriteNibble(uint8_t nibble, uint8_t rs)
+{
+    uint8_t data = (nibble & 0xF0) | rs | LCD_BACKLIGHT;
+    uint8_t seq[2] = { (uint8_t)(data | LCD_ENABLE), data };
+
+    HAL_I2C_Master_Transmit(&hi2c1, LCD_I2C_ADDR, seq, 2, 50);
+}
+
+static void LCD_SendByte(uint8_t byte, uint8_t rs)
+{
+    LCD_WriteNibble(byte & 0xF0, rs);
+    LCD_WriteNibble((byte << 4) & 0xF0, rs);
+}
+
+static void LCD_SendCmd(uint8_t cmd)
+{
+    LCD_SendByte(cmd, 0x00);
+    if (cmd == 0x01 || cmd == 0x02)
+    {
+        HAL_Delay(2);
+    }
+}
+
+void LCD_Init(void)
+{
+    HAL_Delay(50);
+
+    /* Séquence d'initialisation 4 bits HD44780 */
+    LCD_WriteNibble(0x30, 0x00);
+    HAL_Delay(5);
+    LCD_WriteNibble(0x30, 0x00);
+    HAL_Delay(1);
+    LCD_WriteNibble(0x30, 0x00);
+    HAL_Delay(1);
+    LCD_WriteNibble(0x20, 0x00); /* Passage en mode 4 bits */
+    HAL_Delay(1);
+
+    LCD_SendCmd(0x28); /* 2 lignes, matrice 5x8 */
+    LCD_SendCmd(0x0C); /* Affichage ON, curseur OFF */
+    LCD_SendCmd(0x06); /* Incrémentation automatique du curseur */
+    LCD_Clear();
+}
+
+void LCD_Clear(void)
+{
+    LCD_SendCmd(0x01);
+}
+
+void LCD_SetCursor(uint8_t col, uint8_t row)
+{
+    uint8_t addr = (row == 0) ? (0x80 + col) : (0xC0 + col);
+    LCD_SendCmd(addr);
+}
+
+void LCD_Print(const char *str)
+{
+    while (*str)
+    {
+        LCD_SendByte((uint8_t)(*str++), LCD_RS);
+    }
+}
+
+void LCD_PrintSensors(float temp, float hum, float press_hpa, uint8_t press_ok)
+{
+    char line1[17];
+    char line2[17];
+
+    int t_ent = (int)temp;
+    int t_dec = (int)((temp - t_ent) * 10.0f);
+    if (t_dec < 0) t_dec = -t_dec;
+
+    int h_ent = (int)hum;
+    int h_dec = (int)((hum - h_ent) * 10.0f);
+
+    /* Ligne 1 (16 caractères max) : ex. "T:22.1C  H:44.2%" */
+    snprintf(line1, sizeof(line1), "T:%d.%dC  H:%d.%d%%   ", t_ent, t_dec, h_ent, h_dec);
+    LCD_SetCursor(0, 0);
+    LCD_Print(line1);
+
+    /* Ligne 2 (16 caractères max) : ex. "P: 1013.2 hPa   " */
+    if (press_ok)
+    {
+        int p_ent = (int)press_hpa;
+        int p_dec = (int)((press_hpa - p_ent) * 10.0f);
+        snprintf(line2, sizeof(line2), "P: %d.%d hPa    ", p_ent, p_dec);
+    }
+    else
+    {
+        snprintf(line2, sizeof(line2), "P: Capteur N/A  ");
+    }
+    LCD_SetCursor(0, 1);
+    LCD_Print(line2);
+}

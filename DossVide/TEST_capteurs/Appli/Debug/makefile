@@ -63,8 +63,8 @@ all: main-build
 main-build: TEST_capteurs_Appli.elf secondary-outputs
 
 # Tool invocations
-TEST_capteurs_Appli.elf TEST_capteurs_Appli.map: $(OBJS) $(USER_OBJS) /Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Appli/STM32N657X0HXQ_LRUN.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "TEST_capteurs_Appli.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m55 -T"/Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/Appli/STM32N657X0HXQ_LRUN.ld" --specs=nosys.specs -Wl,-Map="TEST_capteurs_Appli.map" -Wl,--gc-sections -static -Wl,--cmse-implib -Wl,--out-implib=./secure_nsclib.o -z noexecstack --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+TEST_capteurs_Appli.elf TEST_capteurs_Appli.map: $(OBJS) $(USER_OBJS) /Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Appli/STM32N657X0HXQ_LRUN.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "TEST_capteurs_Appli.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m55 -T"/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/Appli/STM32N657X0HXQ_LRUN.ld" --specs=nosys.specs -Wl,-Map="TEST_capteurs_Appli.map" -Wl,--gc-sections -static -Wl,--cmse-implib -Wl,--out-implib=./secure_nsclib.o -z noexecstack --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 

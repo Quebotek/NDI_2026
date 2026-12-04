@@ -14,6 +14,7 @@
 #include "TempHumid.h"
 #include "AllumeLed.h"
 #include "Pressure.h"
+#include "LcdI2C.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -87,6 +88,12 @@ int main(void)
   /* USER CODE BEGIN 2 */
   MX_I2C1_Init();
   AllumeLed_Init();
+  LCD_Init();
+  LCD_SetCursor(0, 0);
+  LCD_Print("Station Meteo");
+  LCD_SetCursor(0, 1);
+  LCD_Print("STM32N6 Pret...");
+  HAL_Delay(1000);
   /* USER CODE END 2 */
 
   /* Initialize leds */
@@ -182,6 +189,15 @@ int main(void)
       else
       {
         printf(" | LPS22DF err=%d", status_lps);
+      }
+
+      uint8_t sht_ok = (SHT40_ReadTempHumidity(&temp, &rh) == HAL_OK);
+      uint8_t lps_ok = (LPS22DF_ReadData(&pression_hpa, &temp_lps) == HAL_OK);
+
+      if (sht_ok)
+      {
+        afficherNiveau(temp);
+        LCD_PrintSensors(temp, rh, pression_hpa, lps_ok);
       }
 
       printf("\r\n");

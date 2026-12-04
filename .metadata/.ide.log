@@ -1,0 +1,17 @@
+2026-12-04 06:21:26,633 [INFO] Activator:177 - 
+
+
+2026-12-04 06:21:26,634 [INFO] Activator:178 - !SESSION log4j initialized
+2026-12-04 06:21:28,240 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] 
+2026-12-04 06:21:28,421 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] Start the detection of the machine's architecture
+2026-12-04 06:21:28,428 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] use arm architecture
+2026-12-04 06:21:28,428 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] Architecture: Apple Silicon (ARM64)
+2026-12-04 06:57:22,008 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] ***WARNING: Display must be created on main thread due to Cocoa restrictions. Use vmarg -XstartOnFirstThread
+2026-12-04 06:57:29,613 [INFO] Activator:177 - 
+
+
+2026-12-04 06:57:29,613 [INFO] Activator:178 - !SESSION log4j initialized
+2026-12-04 06:57:32,855 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] 
+2026-12-04 06:57:32,958 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] Start the detection of the machine's architecture
+2026-12-04 06:57:32,966 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] use arm architecture
+2026-12-04 06:57:32,966 [INFO] LogOutputStream:77 - [STDOUT_REDIRECT] Architecture: Apple Silicon (ARM64)

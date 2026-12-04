@@ -16,7 +16,7 @@ S_DEPS += \
 
 # Each subdirectory must supply rules for building sources it contributes
 Core/Startup/%.o: ../Core/Startup/%.s Core/Startup/subdir.mk
-	arm-none-eabi-gcc -mcpu=cortex-m55 -g3 -DDEBUG -c -I"/Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/FSBL/Core/Src" -I"/Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/FSBL/Core/Inc" -I"/Users/johan/Desktop/NuitSPI/DossVide/TEST_capteurs/FSBL/Drivers/BSP/STM32N6xx_Nucleo" -x assembler-with-cpp -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -o "$@" "$<"
+	arm-none-eabi-gcc -mcpu=cortex-m55 -g3 -DDEBUG -c -I"/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/FSBL/Core/Src" -I"/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/FSBL/Core/Inc" -I"/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/FSBL/Drivers/BSP/STM32N6xx_Nucleo" -I"/Users/johan/Desktop/NuitSPI/NDI_2026/DossVide/TEST_capteurs/FSBL/Drivers/STM32N6xx_HAL_Driver" -x assembler-with-cpp -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -o "$@" "$<"
 
 clean: clean-Core-2f-Startup
 
