@@ -27,6 +27,7 @@
 #include "nx_stm32_phy_driver.h"
 #include "main.h"
 #include "network.h"
+#include "sensors.h"
 #include "../../../TCP_Protocol/tcp_protocol.h"
 #include "app_threadx.h"
 #include <stdio.h>
@@ -206,6 +207,7 @@ static VOID Network_Thread_Entry(ULONG thread_input)
     /* Initialize Network module (DHCP + Ping threads) */
     Network_Init();
     TCP_Init();
+    Sensors_Init();
     
     /* Wait forever - Network module handles everything */
     while (1) {

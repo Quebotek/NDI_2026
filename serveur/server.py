@@ -2,13 +2,18 @@
 """Serveur de test pour la carte (protocole : carteNPU/NDI2026/TCP_Protocol/tcp_protocol.h).
 
 Usage : python3 server.py [ip_ecoute] [port]     (defaut : 192.168.2.1 5050)
+Les mesures sont ecrites dans Postgres (variables PGHOST, PGUSER, PGPASSWORD, PGDATABASE).
+Dependance : pip install "psycopg[binary]"
 Commandes au clavier : infer, config, calibrate, reboot (+ texte optionnel), quit
 """
+import json
 import socket
 import struct
 import sys
 import threading
 import time
+
+import psycopg
 
 COMMANDS = {"infer": 1, "config": 2, "calibrate": 3, "reboot": 4}
 NAMES = {0x00: "KEEPALIVE", 0x10: "TELEMETRY", 0x11: "STATUS", 0x1E: "ERROR", 0x1F: "ACK"}
@@ -50,6 +55,18 @@ def read_frames(conn):
         yield msg_type, body[:-2]
 
 
+def save(data):
+    try:
+        row = (data["alt"], data["hum"], data["temp"], *data["mag"], data["steps"], *data["gyro"])
+        with psycopg.connect() as db:
+            db.execute(
+                "INSERT INTO mesures_capteurs (altitude, humidite, temperature,"
+                " mag_x, mag_y, mag_z, pas, gyro_x, gyro_y, gyro_z)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", row)
+    except (psycopg.Error, KeyError, TypeError) as error:  # la carte reste connectee
+        log("mesure non enregistree :", repr(error))
+
+
 def handle(conn, addr):
     global client
     conn.settimeout(90)  # la carte envoie un keepalive toutes les 30 s
@@ -58,8 +75,11 @@ def handle(conn, addr):
             if client is not conn:  # une trame valide : c'est bien la carte
                 client = conn
                 log("[+] carte connectee", addr)
+            if msg_type == 0x10:
+                payload = json.loads(payload)
+                save(payload)
             log("<", NAMES.get(msg_type, hex(msg_type)), payload)
-    except OSError as error:
+    except (OSError, ValueError) as error:
         log("erreur:", addr, error)
     if client is conn:
         client = None
