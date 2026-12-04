@@ -1,0 +1,9 @@
+services:
+  tcp-server:
+    build: .
+    ports:
+      - "5050:5050"
+    restart: unless-stopped
+    init: true
+    stdin_open: true   # pour taper des commandes avec "docker attach"
+    tty: true
