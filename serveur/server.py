@@ -7,6 +7,7 @@ Dependance : pip install "psycopg[binary]"
 Commandes au clavier : infer, config, calibrate, reboot (+ texte optionnel), quit
   calibrate        -> la balise refait sa calibration (2 tours a plat)
   camp             -> retour au camp : position et pas remis a zero (= "calibrate reset")
+L'interface web lance la recalibration par POST /calibrate sur le port suivant (5051).
 """
 import json
 import socket
@@ -14,12 +15,14 @@ import struct
 import sys
 import threading
 import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import psycopg
 
 COMMANDS = {"infer": 1, "config": 2, "calibrate": 3, "reboot": 4}
 NAMES = {0x00: "KEEPALIVE", 0x10: "TELEMETRY", 0x11: "STATUS", 0x1E: "ERROR", 0x1F: "ACK"}
 client = None
+calibrate_ack = threading.Event()
 
 
 def log(*args):
@@ -113,6 +116,8 @@ def handle(conn, addr):
             if msg_type == 0x10:
                 payload = json.loads(payload)
                 save(payload)
+            elif msg_type == 0x1F and payload == bytes([COMMANDS["calibrate"]]):
+                calibrate_ack.set()
             log("<", NAMES.get(msg_type, hex(msg_type)), payload)
     except (OSError, ValueError) as error:
         log("erreur:", addr, error)
@@ -128,6 +133,30 @@ def accept_loop(server):
         threading.Thread(target=handle, args=(conn, addr), daemon=True).start()
 
 
+class WebCommands(BaseHTTPRequestHandler):
+    """POST /calibrate : 200 = la carte a accuse reception, 503 = pas de carte, 504 = pas de reponse."""
+
+    def do_POST(self):
+        self.send_response(self.calibrate() if self.path == "/calibrate" else 404)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def calibrate(self):
+        conn = client
+        if conn is None:
+            return 503
+        calibrate_ack.clear()
+        try:
+            conn.sendall(frame(COMMANDS["calibrate"]))
+        except OSError:
+            return 503
+        log("> calibrate (web)")
+        return 200 if calibrate_ack.wait(5) else 504
+
+    def log_message(self, *args):
+        pass
+
+
 def main():
     host = sys.argv[1] if len(sys.argv) > 1 else "192.168.2.1"
     port = int(sys.argv[2]) if len(sys.argv) > 2 else 5050
@@ -135,6 +164,8 @@ def main():
     server = socket.create_server((host, port))
     log(f"ecoute sur {host}:{port}")
     threading.Thread(target=accept_loop, args=(server,), daemon=True).start()
+    web = ThreadingHTTPServer((host, port + 1), WebCommands)
+    threading.Thread(target=web.serve_forever, daemon=True).start()
 
     for line in sys.stdin:
         name, _, payload = line.strip().partition(" ")

@@ -63,6 +63,9 @@ video{width:100%;display:block;border-radius:22px;background:#000}
 .m{border-radius:24px;padding:18px 20px}
 .m small{color:var(--mut);display:block;font-size:.85rem}
 .m strong{font-size:clamp(1.6rem,3.4vw,2.2rem);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.m strong.txt{font-size:1.25rem}
+.cal{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px}
+.btn:disabled{opacity:.5;cursor:default}
 .m em{font-style:normal;color:var(--mut);margin-left:4px;font-size:.9rem}
 .tw{border-radius:24px;margin-top:16px;padding:8px 10px;overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -145,6 +148,7 @@ footer{width:min(1100px,calc(100% - 32px));margin:90px auto 40px;border-radius:2
   <p class="lead">Cette page interroge le serveur toutes les 5 secondes : ce que vous lisez vient de la balise.</p>
   <div class="status glass" id="status" role="status"><i></i><span>Connexion…</span></div>
   <div class="metrics" id="metrics"></div>
+  <div class="cal"><button class="btn glass" id="calibrer" type="button">Recalibrer la balise</button><span id="calMsg" role="status"></span></div>
   <div class="tw glass"><table><thead><tr><th>Heure</th><th>Temp. °C</th><th>Humidité %</th><th>Pression hPa</th><th>Altitude m</th><th>Pas</th><th>Cap °</th></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
 
@@ -195,7 +199,7 @@ function norm(r) {
     alt: r.altitude ?? r.alt, hum: r.humidite ?? r.hum, temp: r.temperature ?? r.temp, pres: r.pression ?? r.pres, pas: r.pas ?? r.steps,
     cap: r.cap ?? r.hdg, mag: [r.mag_x ?? r.mag?.[0], r.mag_y ?? r.mag?.[1], r.mag_z ?? r.mag?.[2]],
     gyro: [r.gyro_x ?? r.gyro?.[0], r.gyro_y ?? r.gyro?.[1], r.gyro_z ?? r.gyro?.[2]],
-    x: r.pos_x ?? r.x, y: r.pos_y ?? r.y, lat: r.latitude ?? r.lat, lon: r.longitude ?? r.lon};
+    x: r.pos_x ?? r.x, y: r.pos_y ?? r.y, lat: r.latitude ?? r.lat, lon: r.longitude ?? r.lon, mov: r.en_mouvement ?? r.mov, bou: r.boussole};
   if (!n.lat && !n.lon) n.lat = n.lon = null;
   n.gps = n.lat != null;
   if (n.x == null && n.lat != null && n.lon != null) {
@@ -229,6 +233,23 @@ async function majTrace() {   // ne demande que les points arrivés depuis le de
   }
 }
 
+const pause = s => new Promise(r => setTimeout(r, s * 1000));
+$("#calibrer").onclick = async () => {
+  if (!confirm("Recalibrer la balise ? Le parcours en cours repart de zéro, et il faut avoir la carte en main.")) return;
+  const b = $("#calibrer"), dire = t => { $("#calMsg").textContent = t; };
+  b.disabled = true;
+  dire("Envoi à la balise…");
+  const code = await fetch(API + "/api/calibrer", {method: "POST"}).then(r => r.status, () => 0);
+  if (code === 200) {   // durées de calibrate() dans balise.c
+    dire("1/2 : posez la carte à plat et ne bougez plus (3 s).");
+    await pause(3);
+    dire("2/2 : tournez lentement la carte à plat, 2 tours complets (12 s).");
+    await pause(13);
+    dire("Terminé : la case « Boussole » indique si elle est fiable.");
+  } else dire(code === 503 ? "La balise n’est pas connectée au serveur." : code === 504 ? "La balise n’a pas répondu." : "Serveur injoignable.");
+  b.disabled = false;
+};
+
 async function tick() {
   try {
     mesures = arr(await get("/api/mesures")).map(norm).sort((a, b) => (b.id - a.id) || (b.t - a.t));
@@ -257,8 +278,11 @@ function render() {
   if (l) {
     const mag = Math.hypot(...l.mag.map(Number)) / 1000, gy = Math.hypot(...l.gyro.map(Number)) / 1000;
     const cells = [["Température", f(l.temp), "°C"], ["Humidité", f(l.hum, 0), "%"], ["Pression", f(l.pres, 0), "hPa"], ["Altitude", f(l.alt, 0), "m"], ["Pas", l.pas ?? "–", ""],
-      ["Cap", f(l.cap, 0), "°"], ["Champ magnétique", f(mag, 2), "G"], ["Rotation", f(gy, 1), "°/s"]];
-    $("#metrics").innerHTML = cells.map(c => `<div class="m glass"><small>${c[0]}</small><strong>${c[1]}</strong><em>${c[2]}</em></div>`).join("");
+      ["Cap", f(l.cap, 0), "°"], ["Champ magnétique", f(mag, 2), "G"], ["Rotation", f(gy, 1), "°/s"],
+      ["Latitude", f(l.lat, 5), "°", 1], ["Longitude", f(l.lon, 5), "°", 1],
+      ["Mouvement", l.mov == null ? "–" : l.mov ? "En marche" : "À l’arrêt", "", 1],
+      ["Boussole", l.bou == null ? "–" : l.bou ? "Fiable" : "À calibrer", "", 1]];
+    $("#metrics").innerHTML = cells.map(c => `<div class="m glass"><small>${c[0]}</small><strong${c[3] ? ' class="txt"' : ""}>${c[1]}</strong><em>${c[2]}</em></div>`).join("");
     $("#rows").innerHTML = mesures.slice(0, 6).map(m => `<tr><td>${new Date(m.t).toLocaleTimeString("fr-FR")}</td><td>${f(m.temp)}</td><td>${f(m.hum, 0)}</td><td>${f(m.pres, 0)}</td><td>${f(m.alt, 0)}</td><td>${m.pas ?? "–"}</td><td>${f(m.cap, 0)}</td></tr>`).join("");
   }
   let d = 0;

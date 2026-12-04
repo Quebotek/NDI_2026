@@ -24,6 +24,10 @@ La page de présentation est sur http://localhost:8080 : mesures en direct et pa
 toutes les 5 secondes depuis la base.
 `GET /api/mesures` renvoie les 50 dernières mesures en JSON.
 
+Le bouton « Recalibrer la balise » (`POST /api/calibrer`) relance la calibration à distance, puis
+affiche les gestes à faire. Le parcours en cours repart de zéro. `web` transmet la demande à
+`tcp-server` sur le port 5051, interne à Docker.
+
 La carte de suivi de l'explorateur (« Star Command ») est sur http://localhost:8080/qg :
 tracé sur fond satellite, pas, distance, éloignement du camp, altitude, cap, température,
 humidité, profil d'altitude, et une alerte si la balise se tait plus de 30 s.

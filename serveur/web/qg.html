@@ -37,7 +37,7 @@
   <div class="stat"><div class="label">Distance parcourue</div><div class="value" id="vDist">—</div></div>
   <div class="stat"><div class="label">Éloignement du camp</div><div class="value" id="vAway">—</div></div>
   <div class="stat"><div class="label">Altitude · cap</div><div class="value" id="vAlt">—</div></div>
-  <div class="stat"><div class="label">Température · humidité</div><div class="value" id="vClim">—</div></div>
+  <div class="stat"><div class="label">Température · humidité · pression</div><div class="value" id="vClim">—</div></div>
   <div class="stat"><div class="label">Dernier signal</div><div class="value" id="vLast" style="font-size:20px">—</div></div>
   <div><div class="label" style="margin-bottom:6px">Profil d'altitude</div><canvas id="profile" width="560" height="180"></canvas></div>
   <div class="row">
@@ -98,7 +98,7 @@ function render() {
   $('vAway').innerHTML = fmtDist(haversine(CAMP, live));
   const hdg = live.hdg ?? 0;
   $('vAlt').innerHTML = `${live.alt != null ? live.alt.toFixed(1) : '—'} <small>m · ${Math.round(hdg)}° ${CARDINAUX[Math.round(hdg / 45) % 8]}</small>`;
-  $('vClim').innerHTML = `${live.temp != null ? live.temp.toFixed(1) : '—'} <small>°C · ${live.hum != null ? live.hum.toFixed(0) + ' %' : '—'}</small>`;
+  $('vClim').innerHTML = `${live.temp != null ? live.temp.toFixed(1) : '—'} <small>°C · ${live.hum != null ? live.hum.toFixed(0) + ' %' : '—'} · ${live.pres != null ? live.pres.toFixed(0) + ' hPa' : '—'}</small>`;
   me.setLatLng([live.lat, live.lon]);
   me.setIcon(arrowIcon(hdg));
   if (follow) map.panTo([live.lat, live.lon]);
