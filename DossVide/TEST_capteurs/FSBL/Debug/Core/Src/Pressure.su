@@ -1,0 +1,2 @@
+../Core/Src/Pressure.c:5:19:LPS22DF_Init	32	static
+../Core/Src/Pressure.c:58:19:LPS22DF_ReadData	48	static

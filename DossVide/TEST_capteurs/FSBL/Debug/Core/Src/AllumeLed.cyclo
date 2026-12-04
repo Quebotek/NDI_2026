@@ -1,0 +1,3 @@
+../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_ll_bus.h:1407:22:LL_AHB4_GRP1_EnableClock	1
+../Core/Src/AllumeLed.c:10:6:AllumeLed_Init	2
+../Core/Src/AllumeLed.c:33:6:afficherNiveau	2
