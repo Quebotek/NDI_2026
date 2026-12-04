@@ -1,0 +1,12 @@
+../X-CUBE-AI/App/model_data.h:55:20:model_preparer_entrees	80	static
+../X-CUBE-AI/App/model_data.h:78:19:model_niveau	24	static
+../X-CUBE-AI/App/model_data.h:85:19:model_type	24	static
+../X-CUBE-AI/App/app_x-cube-ai.c:44:13:serie_ecrire	16	static
+../X-CUBE-AI/App/app_x-cube-ai.c:50:13:texte_decimal	56	static
+../X-CUBE-AI/App/app_x-cube-ai.c:65:12:serie_lire_ligne	24	static
+../X-CUBE-AI/App/app_x-cube-ai.c:96:12:lire_mesures	40	static
+../X-CUBE-AI/App/app_x-cube-ai.c:115:12:ia_inferer	16	static
+../X-CUBE-AI/App/app_x-cube-ai.c:121:12:ia_autotest	24	static
+../X-CUBE-AI/App/app_x-cube-ai.c:142:13:afficher_prevision	288	static
+../X-CUBE-AI/App/app_x-cube-ai.c:180:6:MX_X_CUBE_AI_Init	176	static
+../X-CUBE-AI/App/app_x-cube-ai.c:234:6:MX_X_CUBE_AI_Process	128	static

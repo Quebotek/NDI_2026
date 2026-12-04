@@ -1,0 +1,117 @@
+ST Edge AI Core v2.2.0-20266 2adc00962
+Created date          : 2026-12-04 05:12:06
+Parameters            : generate --target stm32n6 --name network -m /home/nolan/Desktop/NDI/modele_meteo.tflite --st-neural-art n6-allmems-O3@/home/nolan/STM32Cube/Repository//Packs/STMicroelectronics/X-CUBE-AI/10.2.1/scripts/N6_scripts/user_neuralart.json --workspace /tmp/mxAI_workspace1729496553977716721996891783733574 --output /home/nolan/.stm32cubemx/network_output
+
+Model name - modele_meteo
+------ ----------------------------------- ------------ ------------ ------ -------------------------------- 
+m_id   layer (original)                    oshape       param/size     macc                     connected to 
+------ ----------------------------------- ------------ ------------ ------ -------------------------------- 
+0      serving_default_entrees0 ()         [b:1,c:7]                                                         
+       ndi_meteo_1_couche_1_1_MatMul ()    [b:16,c:7]   112/448                                              
+       ndi_meteo_1_couche.._1_BiasAdd ()   [b:16]       16/64                                                
+       gemm_0 (FULLY_CONNECTED)            [b:1,c:16]                   128         serving_default_entrees0 
+                                                                               ndi_meteo_1_couche_1_1_MatMul 
+                                                                              ndi_meteo_1_couche.._1_BiasAdd 
+       nl_0_nl (FULLY_CONNECTED)           [b:1,c:16]                    16                           gemm_0 
+------ ----------------------------------- ------------ ------------ ------ -------------------------------- 
+1      ndi_meteo_1_couche_2_1_MatMul ()    [b:8,c:16]   128/512                                              
+       ndi_meteo_1_couche.._1_BiasAdd ()   [b:8]        8/32                                                 
+       gemm_1 (FULLY_CONNECTED)            [b:1,c:8]                    136                          nl_0_nl 
+                                                                               ndi_meteo_1_couche_2_1_MatMul 
+                                                                              ndi_meteo_1_couche.._1_BiasAdd 
+       nl_1_nl (FULLY_CONNECTED)           [b:1,c:8]                      8                           gemm_1 
+------ ----------------------------------- ------------ ------------ ------ -------------------------------- 
+2      ndi_meteo_1_meteo_3h_1_MatMul ()    [b:5,c:8]    40/160                                               
+       ndi_meteo_1_meteo_3h_1_BiasAdd ()   [b:5]        5/20                                                 
+       gemm_2 (FULLY_CONNECTED)            [b:1,c:5]                     45                          nl_1_nl 
+                                                                               ndi_meteo_1_meteo_3h_1_MatMul 
+                                                                              ndi_meteo_1_meteo_3h_1_BiasAdd 
+------ ----------------------------------- ------------ ------------ ------ -------------------------------- 
+3      nl_3 (SOFTMAX)                      [b:1,c:5]                     75                           gemm_2 
+------ ----------------------------------- ------------ ------------ ------ -------------------------------- 
+model: macc=408 weights=1,236 activations=-- io=--
+
+
+
+
+
+Compilation details
+------------------------------------------------------------------------------------
+Compiler version: 1.1.1-14
+Compiler arguments:  -i /home/nolan/.stm32cubemx/network_output/modele_meteo_OE_3_3_0.onnx --json-quant-file /home/nolan/.stm32cubemx/network_output/modele_meteo_OE_3_3_0_Q.json -g network.c --load-mdesc /home/nolan/STM32Cube/Repository/Packs/STMicroelectronics/X-CUBE-AI/10.2.1/scripts/N6_scripts/my_mdescs/stm32n6.mdesc --load-mpool /home/nolan/STM32Cube/Repository/Packs/STMicroelectronics/X-CUBE-AI/10.2.1/scripts/N6_scripts/my_mpools/stm32n6.mpool --save-mpool-file /tmp/mxAI_workspace1729496553977716721996891783733574/neural_art__network/stm32n6.mpool --out-dir-prefix /tmp/mxAI_workspace1729496553977716721996891783733574/neural_art__network/ --optimization 3 --all-buffers-info --mvei --cache-maintenance --Oauto-sched --native-float --enable-virtual-mem-pools --Omax-ca-pipe 4 --Ocache-opt --Os --output-info-file c_info.json
+====================================================================================
+
+Memory usage information  (input/output buffers are included in activations)
+------------------------------------------------------------------------------------
+	flexMEM    [0x34000000 - 0x34000000]:          0  B /          0  B  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	cpuRAM1    [0x34064000 - 0x34064000]:          0  B /          0  B  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	cpuRAM2    [0x34100000 - 0x34200000]:          0  B /      1.000 MB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	npuRAM3    [0x34200000 - 0x34270000]:          0  B /    448.000 kB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	npuRAM4    [0x34270000 - 0x342E0000]:          0  B /    448.000 kB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	npuRAM5    [0x342E0000 - 0x34350000]:      1.066 kB /    448.000 kB  (  0.24 % used) -- weights:          0  B (  0.00 % used)  activations:      1.066 kB (  0.24 % used)
+	npuRAM6    [0x34350000 - 0x343C0000]:          0  B /    448.000 kB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+	octoFlash  [0x71000000 - 0x78000000]:      1.207 kB /    112.000 MB  (  0.00 % used) -- weights:      1.207 kB (  0.00 % used)  activations:          0  B (  0.00 % used)
+	hyperRAM   [0x90000000 - 0x92000000]:          0  B /     32.000 MB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
+---
+Total:                                             2.273 kB                                  -- weights:      1.207 kB                  activations:      1.066 kB                   
+====================================================================================
+
+
+Used memory ranges
+------------------------------------------------------------------------------------
+	npuRAM5    [0x342E0000 - 0x34350000]: 0x342E0000-0x342E0450
+	octoFlash  [0x71000000 - 0x78000000]: 0x71000000-0x710004E0
+====================================================================================
+
+Epochs details
+------------------------------------------------------------------------------------
+Total number of epochs: 15 of which 9 implemented in software
+---
+epoch ID   HW/SW/EC Operation (SW only)
+epoch 1       HW    
+epoch 2      -SW-   (        Conv        )
+epoch 3       HW    
+epoch 4      -SW-   (        Add         )
+epoch 5      -SW-   (        Relu        )
+epoch 6       HW    
+epoch 7      -SW-   (        Conv        )
+epoch 8       HW    
+epoch 9      -SW-   (        Add         )
+epoch 10     -SW-   (        Relu        )
+epoch 11      HW    
+epoch 12     -SW-   (        Conv        )
+epoch 13      HW    
+epoch 14     -SW-   (        Add         )
+epoch 15     -SW-   (      Softmax       )
+==================================================================================== 
+ Requested memory size by section - "stm32n6npu" target
+ ------------------------------- -------- -------- ------ ------- 
+ module                              text   rodata   data     bss 
+ ------------------------------- -------- -------- ------ ------- 
+ NetworkRuntime1020_CM55_GCC.a     11,712       32      0       0 
+ network.o                          1,004    2,637      0       0 
+ ll_aton_reloc_network.o                0        0      0       0 
+ lib (toolchain)*                  12,296    2,262      0       0 
+ ll atonn runtime                   6,620    3,030      0      13 
+ ------------------------------- -------- -------- ------ ------- 
+ RT total**                        31,632    7,961      0      13 
+ ------------------------------- -------- -------- ------ ------- 
+ weights                                0    1,236      0       0 
+ activations                            0        0      0   1,092 
+ io                                     0        0      0       0 
+ ------------------------------- -------- -------- ------ ------- 
+ TOTAL                             31,632    9,197      0   1,105 
+ ------------------------------- -------- -------- ------ ------- 
+ *  toolchain objects (libm/libgcc*)
+ ** RT AI runtime objects (kernels+infrastructure)
+  
+  Summary - "stm32n6npu" target
+  --------------------------------------------------
+               FLASH (ro)      %*   RAM (rw)      % 
+  --------------------------------------------------
+  RT total         39,593   97.0%         13   1.2% 
+  --------------------------------------------------
+  TOTAL            40,829              1,105        
+  --------------------------------------------------
+  *  rt/total
+
