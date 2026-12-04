@@ -5,6 +5,8 @@ Usage : python3 server.py [ip_ecoute] [port]     (defaut : 192.168.2.1 5050)
 Les mesures sont ecrites dans Postgres (variables PGHOST, PGUSER, PGPASSWORD, PGDATABASE).
 Dependance : pip install "psycopg[binary]"
 Commandes au clavier : infer, config, calibrate, reboot (+ texte optionnel), quit
+  calibrate        -> la balise refait sa calibration (2 tours a plat)
+  camp             -> retour au camp : position et pas remis a zero (= "calibrate reset")
 """
 import json
 import socket
@@ -55,14 +57,46 @@ def read_frames(conn):
         yield msg_type, body[:-2]
 
 
+# Colonnes de la balise (navigation a l'estime), ajoutees aux bases deja creees
+MIGRATION = """
+ALTER TABLE mesures_capteurs
+    ADD COLUMN IF NOT EXISTS latitude     double precision,
+    ADD COLUMN IF NOT EXISTS longitude    double precision,
+    ADD COLUMN IF NOT EXISTS pos_x        real,
+    ADD COLUMN IF NOT EXISTS pos_y        real,
+    ADD COLUMN IF NOT EXISTS cap          real,
+    ADD COLUMN IF NOT EXISTS en_mouvement boolean,
+    ADD COLUMN IF NOT EXISTS boussole     boolean;
+ALTER TABLE mesures_capteurs ALTER COLUMN humidite DROP NOT NULL;
+"""
+
+
+def migrate():
+    for _ in range(30):
+        try:
+            with psycopg.connect() as db:
+                db.execute(MIGRATION)
+            return
+        except psycopg.Error as error:
+            log("base pas prete :", error)
+            time.sleep(2)
+
+
+def flag(value):
+    return None if value is None else bool(value)
+
+
 def save(data):
     try:
-        row = (data["alt"], data["hum"], data["temp"], *data["mag"], data["steps"], *data["gyro"])
+        row = (data["alt"], data.get("hum"), data["temp"], *data["mag"], data["steps"], *data["gyro"],
+               data.get("lat"), data.get("lon"), data.get("x"), data.get("y"), data.get("hdg"),
+               flag(data.get("mov")), flag(data.get("magok")))
         with psycopg.connect() as db:
             db.execute(
                 "INSERT INTO mesures_capteurs (altitude, humidite, temperature,"
-                " mag_x, mag_y, mag_z, pas, gyro_x, gyro_y, gyro_z)"
-                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", row)
+                " mag_x, mag_y, mag_z, pas, gyro_x, gyro_y, gyro_z,"
+                " latitude, longitude, pos_x, pos_y, cap, en_mouvement, boussole)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", row)
     except (psycopg.Error, KeyError, TypeError) as error:  # la carte reste connectee
         log("mesure non enregistree :", repr(error))
 
@@ -96,16 +130,19 @@ def accept_loop(server):
 def main():
     host = sys.argv[1] if len(sys.argv) > 1 else "192.168.2.1"
     port = int(sys.argv[2]) if len(sys.argv) > 2 else 5050
+    migrate()
     server = socket.create_server((host, port))
     log(f"ecoute sur {host}:{port}")
     threading.Thread(target=accept_loop, args=(server,), daemon=True).start()
 
     for line in sys.stdin:
         name, _, payload = line.strip().partition(" ")
+        if name == "camp":
+            name, payload = "calibrate", "reset"
         if name == "quit":
             return
         if name not in COMMANDS:
-            log("commandes :", ", ".join(COMMANDS), "quit")
+            log("commandes :", ", ".join(COMMANDS), "camp, quit")
         elif client is None:
             log("aucune carte connectee")
         else:

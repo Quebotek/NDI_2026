@@ -1,7 +1,25 @@
 # Firmware de la carte
 
-Pour une carte NUCLEO-N657X0-Q, avec ThreadX et NetX Duo. Au démarrage, la carte obtient
-une adresse IP par DHCP, se connecte au serveur et lui envoie ses mesures toutes les 2 secondes.
+Pour une carte NUCLEO-N657X0-Q avec le shield X-NUCLEO-IKS4A1, sous ThreadX et NetX Duo.
+Au démarrage, la carte obtient une adresse IP par DHCP, se connecte au serveur et lui envoie
+ses mesures et sa position toutes les secondes.
+
+## Matériel
+
+- Shield X-NUCLEO-IKS4A1 enfiché sur les connecteurs Arduino (I2C1 : SDA = D14/PC1, SCL = D15/PH9).
+- Cavaliers du shield : J4 et J5 en position d'usine (mode 1 standard : les capteurs sont
+  sur le bus I2C de la carte).
+- BOOT1 (JP2) en 2-3 pour lancer le programme depuis CubeIDE.
+
+## Calibration au démarrage
+
+Les consignes s'affichent aussi sur le port série :
+
+1. poser la carte **immobile à plat** 2 secondes ;
+2. lui faire faire **2 tours complets à plat**, lentement : la LED verte clignote (~12 s) ;
+3. la LED s'éteint : c'est prêt, le camp est la position actuelle. Elle flashe ensuite à chaque pas.
+
+Le bouton bleu ramène l'explorateur au camp (position et pas à zéro).
 
 ## Compiler et lancer
 
@@ -23,6 +41,28 @@ Tout ce qui tourne est dans le projet **FSBL** :
 | `app_netxduo.c` | Démarre le réseau et les tâches |
 | `network_netxduo.c` | DHCP et ping ([détails](NDI2026/Network/README.md)) |
 | `tcp_client_netxduo.c` | Connexion au serveur ([protocole](NDI2026/TCP_Protocol/README.md)) |
-| `sensors.c` | Mesures des capteurs, **aléatoires pour l'instant** |
+| `sensors.c` | Thread capteurs : fait tourner la balise et envoie la télémétrie chaque seconde |
+
+| Fichier de `NDI2026/FSBL/Core` | Rôle |
+|---|---|
+| `Src/balise.c` | Navigation à l'estime : podomètre, cap (gyroscope + boussole), altitude, SHT40 |
+| `Src/*_reg.c` | Pilotes ST des capteurs LSM6DSV16X, LIS2MDL et LPS22DF |
+| `Src/main.c` | `MX_I2C1_Init` (I2C1 à 100 kHz), ajouté comme CubeMX le génère |
+
+Fonctionnement expliqué dans [BALISE.md](BALISE.md). Réglages en haut de `balise.c` : `CAMP_REEL` et la position du camp, `STEP_LENGTH_M`
+(longueur d'un pas), `MAG_OFFSET_DEG` (déclinaison).
+
+### Télémétrie (MSG_TELEMETRY, JSON)
+
+```json
+{"alt":24093e-2,"hum":4850e-2,"temp":2137e-2,"mag":[120,-340,410],"steps":45,
+ "gyro":[15,-8,900],"lat":456403920e-7,"lon":58753739e-7,"x":770e-2,"y":0e-2,
+ "hdg":1800e-1,"mov":0,"magok":1}
+```
+
+`hum` vaut `null` si le SHT40 ne répond pas. `x`/`y` : mètres vers l'est/le nord depuis le camp,
+`hdg` : cap en degrés, `mov` : la carte bouge, `magok` : la boussole recale le cap.
+La commande `MSG_CMD_CALIBRATE` relance la calibration, ou ramène au camp si sa charge
+utile commence par `r` (commande `camp` du serveur).
 
 Le projet `Appli` et `npu_task.c` ne sont pas utilisés : l'inférence sur le NPU reste à faire.

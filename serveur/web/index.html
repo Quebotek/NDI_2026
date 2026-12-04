@@ -6,11 +6,13 @@
 </head>
 <body>
 <h1>Mesures capteurs</h1>
+<p><a href="/qg">Carte de suivi de l'explorateur (Star Command)</a></p>
 <p id="etat">Chargement...</p>
 <table border="1" id="tableau"></table>
 <script>
 const COLONNES = ["date_mesure", "altitude", "humidite", "temperature",
-                  "mag_x", "mag_y", "mag_z", "pas", "gyro_x", "gyro_y", "gyro_z"];
+                  "mag_x", "mag_y", "mag_z", "pas", "gyro_x", "gyro_y", "gyro_z",
+                  "latitude", "longitude", "cap"];
 
 async function charger() {
   const etat = document.getElementById("etat");
@@ -26,7 +28,7 @@ async function charger() {
     for (const m of mesures) {
       const ligne = tableau.insertRow();
       m.date_mesure = new Date(m.date_mesure).toLocaleString("fr-FR");
-      for (const nom of COLONNES) ligne.insertCell().textContent = m[nom];
+      for (const nom of COLONNES) ligne.insertCell().textContent = m[nom] ?? "—";
     }
     etat.textContent = mesures.length + " mesures (mise à jour : " + new Date().toLocaleTimeString() + ")";
   } catch (e) {
