@@ -20,7 +20,7 @@ Carte STM32N6 ──TCP 5050──> serveur Python ──> Postgres ──> page
 
 1. Lancer le [serveur](serveur/README.md).
 2. Mettre son adresse dans le [firmware](carteNPU/README.md), puis lancer la carte.
-3. Ouvrir http://localhost:8080 (ou l'adresse du serveur) : mesures brutes sur `/`,
+3. Ouvrir http://localhost:8080 (ou l'adresse du serveur) : présentation et mesures en direct sur `/`,
    carte de suivi de l'explorateur sur `/qg`.
 
 Sans carte : `python3 serveur/simulateur_carte.py <adresse du serveur>` fait marcher un

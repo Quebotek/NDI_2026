@@ -4,6 +4,7 @@ CREATE TABLE mesures_capteurs (
     altitude    real NOT NULL,     -- m
     humidite    real,              -- % (NULL si le capteur ne repond pas)
     temperature real NOT NULL,     -- °C
+    pression    real,              -- hPa
     mag_x       integer NOT NULL,  -- mgauss
     mag_y       integer NOT NULL,
     mag_z       integer NOT NULL,

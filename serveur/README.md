@@ -20,7 +20,8 @@ echo "POSTGRES_PASSWORD=change-moi" > .env
 docker compose up -d --build
 ```
 
-La page est sur http://localhost:8080. Elle se met à jour toutes les 5 secondes.
+La page de présentation est sur http://localhost:8080 : mesures en direct et parcours, mis à jour
+toutes les 5 secondes depuis la base.
 `GET /api/mesures` renvoie les 50 dernières mesures en JSON.
 
 La carte de suivi de l'explorateur (« Star Command ») est sur http://localhost:8080/qg :
@@ -29,6 +30,14 @@ humidité, profil d'altitude, et une alerte si la balise se tait plus de 30 s.
 Elle interroge `GET /api/trace` toutes les 2 secondes : les points depuis le dernier départ
 (un départ = le compteur de pas revient à zéro). `GET /api/trace?depuis=<id>` renvoie
 seulement les points suivants.
+
+## Mettre à jour le VPS
+
+Depuis la racine du dépôt, avec sa clé SSH. Les mesures enregistrées et le `.env` sont conservés :
+
+```bash
+COPYFILE_DISABLE=1 tar c --exclude=.env --exclude=node_modules -C serveur . | ssh -i ~/.ssh/ta_cle debian@152.228.255.198 'tar x -C ~/ndi-serveur && cd ~/ndi-serveur && sudo docker compose up -d --build'
+```
 
 ## Tester sans la carte
 
@@ -65,7 +74,7 @@ docker compose exec db psql -U ndi
 
 La table `mesures_capteurs` est créée par [init.sql](init.sql) **au premier démarrage seulement**.
 Sur une base existante, `server.py` ajoute lui-même au démarrage les colonnes de la balise
-(`latitude`, `longitude`, `pos_x`, `pos_y`, `cap`, `en_mouvement`, `boussole`) : les mesures
+(`pression`, `latitude`, `longitude`, `pos_x`, `pos_y`, `cap`, `en_mouvement`, `boussole`) : les mesures
 déjà enregistrées sont conservées.
 Après une modification de ce fichier, il faut recréer la base, ce qui **efface toutes les mesures** :
 

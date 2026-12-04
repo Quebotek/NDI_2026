@@ -14,6 +14,7 @@
 #include "sensors.h"
 #include "../../../TCP_Protocol/tcp_protocol.h"
 #include "balise.h"
+#include "AllumeLed.h"
 #include "main.h"
 #include "tx_api.h"
 #include <stdio.h>
@@ -42,16 +43,17 @@ static void send_telemetry(void) {
     char json[384];
 
     balise_get_data(&d);
+    afficherNiveau(d.temperature);
     if (d.humidity >= 0.0f) snprintf(hum, sizeof(hum), "%lde-2", scaled(d.humidity, 100.0));
     else snprintf(hum, sizeof(hum), "null");
 
     /* "2350e-2" est un nombre JSON valide : 23.50 */
     snprintf(json, sizeof(json),
-             "{\"alt\":%lde-2,\"hum\":%s,\"temp\":%lde-2,"
+             "{\"alt\":%lde-2,\"hum\":%s,\"temp\":%lde-2,\"pres\":%lde-2,"
              "\"mag\":[%ld,%ld,%ld],\"steps\":%lu,\"gyro\":[%ld,%ld,%ld],"
              "\"lat\":%lde-7,\"lon\":%lde-7,\"x\":%lde-2,\"y\":%lde-2,\"hdg\":%lde-1,"
              "\"mov\":%d,\"magok\":%d}",
-             scaled(d.altitude, 100.0), hum, scaled(d.temperature, 100.0),
+             scaled(d.altitude, 100.0), hum, scaled(d.temperature, 100.0), scaled(d.pressure, 100.0),
              (long)d.mag[0], (long)d.mag[1], (long)d.mag[2], (unsigned long)d.steps,
              (long)d.gyro[0], (long)d.gyro[1], (long)d.gyro[2],
              scaled(d.lat, 1e7), scaled(d.lon, 1e7), scaled(d.x, 100.0), scaled(d.y, 100.0),
@@ -68,6 +70,7 @@ static void on_calibrate(uint8_t *payload, uint16_t len) {
 static VOID sensors_thread_entry(ULONG thread_input) {
     (void)thread_input;
 
+    AllumeLed_Init();
     balise_set_serial(1);  /* le cockpit USB (Web Serial) reste utilisable en secours */
     balise_init();         /* capteurs + calibration */
 

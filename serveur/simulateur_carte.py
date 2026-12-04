@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Simulateur de la carte : se connecte au serveur TCP (server.py) comme la vraie carte
 et envoie une mesure par seconde, au même format JSON que FSBL/NetXDuo/App/sensors.c.
-L'explorateur fait des tours d'un carré de 10 m autour du camp (USMB).
+L'explorateur fait des tours d'un carré de 10 m autour du camp.
 
 Usage : python3 simulateur_carte.py [adresse_serveur] [port]     (défaut : 127.0.0.1 5050)
 Le serveur peut lui envoyer « camp » (retour au camp) ou « calibrate ».
@@ -15,9 +15,9 @@ import sys
 import threading
 import time
 
-FMT = ('{"alt":%de-2,"hum":%s,"temp":%de-2,"mag":[%d,%d,%d],"steps":%d,"gyro":[%d,%d,%d],'
+FMT = ('{"alt":%de-2,"hum":%s,"temp":%de-2,"pres":%de-2,"mag":[%d,%d,%d],"steps":%d,"gyro":[%d,%d,%d],'
        '"lat":%de-7,"lon":%de-7,"x":%de-2,"y":%de-2,"hdg":%de-1,"mov":%d,"magok":%d}')
-CAMP_LAT, CAMP_LON, CAMP_ALT = 45.640392, 5.875275, 240.0
+CAMP_LAT, CAMP_LON, CAMP_ALT = 45.641306, 5.869194, 240.0
 PAS = 0.70          # m
 COTE = 10.0         # côté du carré, m
 lock = threading.Lock()
@@ -90,7 +90,7 @@ def main():
         alt = CAMP_ALT + 1.5 * math.sin(pas / 40.0)
         hdg_mesure = (hdg + random.uniform(-3, 3)) % 360
         json = FMT % (arrondi(alt, 100), f"{arrondi(45 + random.uniform(-1, 1), 100)}e-2",
-                      arrondi(19.5 + random.uniform(-0.2, 0.2), 100), 210, -95, 420, pas,
+                      arrondi(19.5 + random.uniform(-0.2, 0.2), 100), arrondi(985 + random.uniform(-0.2, 0.2), 100), 210, -95, 420, pas,
                       random.randint(-50, 50), random.randint(-50, 50), random.randint(-500, 500),
                       arrondi(lat, 1e7), arrondi(lon, 1e7), arrondi(x, 100), arrondi(y, 100),
                       arrondi(hdg_mesure, 10), 1, 1)

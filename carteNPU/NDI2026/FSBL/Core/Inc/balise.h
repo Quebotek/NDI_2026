@@ -23,6 +23,7 @@ typedef struct {
   float    altitude;        /* m */
   float    temperature;     /* °C (SHT40, sinon LPS22DF) */
   float    humidity;        /* % (SHT40), -1 si indisponible */
+  float    pressure;        /* hPa (LPS22DF) */
   uint32_t steps;           /* pas depuis le camp */
   int32_t  mag[3];          /* champ magnétique, mG */
   int32_t  gyro[3];         /* vitesse angulaire sans biais, mdps */

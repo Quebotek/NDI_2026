@@ -17,7 +17,7 @@
  *   {"type":"pos","ev":"step","t":12345,"steps":42,"hdg":87.5,"x":12.31,"y":-3.02,
  *    "lat":-24.7275272,"lon":15.3410213,"alt":600.4,"mag":1}
  * Commandes reçues : 'r' = remise à zéro du tracé, 'c' = recalibration.
- * Bouton bleu B1 : remise à zéro du tracé.
+ * Bouton bleu B1 : recalibration, puis remise à zéro du tracé.
  *
  * Aucun printf de float : pas besoin de l'option « -u _printf_float ».
  */
@@ -58,12 +58,12 @@ extern I2C_HandleTypeDef hi2c1;
 
 /* ===================== Réglages ===================== */
 /* Lieu du camp de base :
-   1 = réel : campus scientifique USMB du Bourget-du-Lac (Savoie Technolac), pour les essais et la démo
+   1 = réel : Le Bourget-du-Lac, pour les essais et la démo
    0 = fictif : désert du Namib (Sossusvlei), pour l'histoire du sujet */
 #define CAMP_REEL       1
 #if CAMP_REEL
-  #define CAMP_LAT      (45.640392)  /* 45° 38' 25.41" N (coordonnées publiées par l'USMB) */
-  #define CAMP_LON      (5.875275)   /*  5° 52' 30.99" E */
+  #define CAMP_LAT      (45.641306)  /* 45° 38' 28.7" N */
+  #define CAMP_LON      (5.869194)   /*  5° 52' 09.1" E */
   #define CAMP_ALT      (240.0f)     /* m : aéroport voisin à 235 m ; ajouter ~3,5 m par étage */
 #else
   #define CAMP_LAT      (-24.7275)
@@ -465,6 +465,7 @@ void balise_get_data(BaliseData *d) {
   d->altitude = CAMP_ALT + stdAltitude(pFilt) - stdAltitude(pRef);
   d->temperature = shtOk ? tempC : baroTempC;
   d->humidity = shtOk ? humRH : -1.0f;
+  d->pressure = pFilt;
   d->steps = totalSteps;
   for (int i = 0; i < 3; i++) { d->mag[i] = (int32_t)magLast[i]; d->gyro[i] = (int32_t)gyroLast[i]; }
   d->moving = moving;
@@ -494,9 +495,9 @@ void balise_loop(void) {
   if (ch == 'r') resetTrack();
   else if (ch == 'c') { calibrate(); resetTrack(); }
 
-  /* bouton bleu : remise à zéro (détection du front, quelle que soit la polarité) */
+  /* bouton bleu : recalibration et retour au camp (détection du front, quelle que soit la polarité) */
   int btn = button();
-  if (btn != btnIdle && btnPrev == btnIdle) resetTrack();
+  if (btn != btnIdle && btnPrev == btnIdle) { calibrate(); resetTrack(); }
   btnPrev = btn;
 
   uint32_t now = HAL_GetTick();

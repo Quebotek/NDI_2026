@@ -33,10 +33,10 @@ Les nombres sont en big-endian. Le CRC porte sur tout ce qui le précède
 ## Mesures
 
 ```json
-{"alt":24512e-2,"hum":6520e-2,"temp":2350e-2,"mag":[120,-45,310],"steps":42,"gyro":[150,-820,30]}
+{"alt":24512e-2,"hum":6520e-2,"temp":2350e-2,"pres":98512e-2,"mag":[120,-45,310],"steps":42,"gyro":[150,-820,30]}
 ```
 
-`alt` en m, `hum` en %, `temp` en °C, `mag` en mgauss, `gyro` en mdps. `2350e-2` vaut 23,50.
+`alt` en m, `hum` en %, `temp` en °C, `pres` en hPa, `mag` en mgauss, `gyro` en mdps. `2350e-2` vaut 23,50.
 
 ## Gérer une commande
 

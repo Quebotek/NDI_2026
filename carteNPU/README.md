@@ -19,7 +19,7 @@ Les consignes s'affichent aussi sur le port série :
 2. lui faire faire **2 tours complets à plat**, lentement : la LED verte clignote (~12 s) ;
 3. la LED s'éteint : c'est prêt, le camp est la position actuelle. Elle flashe ensuite à chaque pas.
 
-Le bouton bleu ramène l'explorateur au camp (position et pas à zéro).
+Le bouton bleu relance cette calibration et ramène l'explorateur au camp (position et pas à zéro).
 
 ## Compiler et lancer
 
@@ -55,7 +55,7 @@ Fonctionnement expliqué dans [BALISE.md](BALISE.md). Réglages en haut de `bali
 ### Télémétrie (MSG_TELEMETRY, JSON)
 
 ```json
-{"alt":24093e-2,"hum":4850e-2,"temp":2137e-2,"mag":[120,-340,410],"steps":45,
+{"alt":24093e-2,"hum":4850e-2,"temp":2137e-2,"pres":98512e-2,"mag":[120,-340,410],"steps":45,
  "gyro":[15,-8,900],"lat":456403920e-7,"lon":58753739e-7,"x":770e-2,"y":0e-2,
  "hdg":1800e-1,"mov":0,"magok":1}
 ```
