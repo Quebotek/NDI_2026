@@ -199,7 +199,8 @@ function norm(r) {
     alt: r.altitude ?? r.alt, hum: r.humidite ?? r.hum, temp: r.temperature ?? r.temp, pres: r.pression ?? r.pres, pas: r.pas ?? r.steps,
     cap: r.cap ?? r.hdg, mag: [r.mag_x ?? r.mag?.[0], r.mag_y ?? r.mag?.[1], r.mag_z ?? r.mag?.[2]],
     gyro: [r.gyro_x ?? r.gyro?.[0], r.gyro_y ?? r.gyro?.[1], r.gyro_z ?? r.gyro?.[2]],
-    x: r.pos_x ?? r.x, y: r.pos_y ?? r.y, lat: r.latitude ?? r.lat, lon: r.longitude ?? r.lon, mov: r.en_mouvement ?? r.mov, bou: r.boussole};
+    x: r.pos_x ?? r.x, y: r.pos_y ?? r.y, lat: r.latitude ?? r.lat, lon: r.longitude ?? r.lon, mov: r.en_mouvement ?? r.mov, bou: r.boussole,
+    mtyp: r.meteo_type, mniv: r.meteo_niveau, mrisk: r.meteo_risque};
   if (!n.lat && !n.lon) n.lat = n.lon = null;
   n.gps = n.lat != null;
   if (n.x == null && n.lat != null && n.lon != null) {
@@ -281,7 +282,9 @@ function render() {
       ["Cap", f(l.cap, 0), "°"], ["Champ magnétique", f(mag, 2), "G"], ["Rotation", f(gy, 1), "°/s"],
       ["Latitude", f(l.lat, 5), "°", 1], ["Longitude", f(l.lon, 5), "°", 1],
       ["Mouvement", l.mov == null ? "–" : l.mov ? "En marche" : "À l’arrêt", "", 1],
-      ["Boussole", l.bou == null ? "–" : l.bou ? "Fiable" : "À calibrer", "", 1]];
+      ["Boussole", l.bou == null ? "–" : l.bou ? "Fiable" : "À calibrer", "", 1],
+      ["Météo dans 3 h", l.mtyp == null ? "–" : ["Temps stable", "Brouillard", "Pluie", "Neige ou verglas", "Orage"][l.mtyp], "", 1],
+      ["Risque météo", l.mniv == null ? "–" : ["Faible", "Modéré", "Élevé"][l.mniv], l.mrisk == null ? "" : l.mrisk + " %", 1]];
     $("#metrics").innerHTML = cells.map(c => `<div class="m glass"><small>${c[0]}</small><strong${c[3] ? ' class="txt"' : ""}>${c[1]}</strong><em>${c[2]}</em></div>`).join("");
     $("#rows").innerHTML = mesures.slice(0, 6).map(m => `<tr><td>${new Date(m.t).toLocaleTimeString("fr-FR")}</td><td>${f(m.temp)}</td><td>${f(m.hum, 0)}</td><td>${f(m.pres, 0)}</td><td>${f(m.alt, 0)}</td><td>${m.pas ?? "–"}</td><td>${f(m.cap, 0)}</td></tr>`).join("");
   }

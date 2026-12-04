@@ -60,7 +60,7 @@ def read_frames(conn):
         yield msg_type, body[:-2]
 
 
-# Colonnes de la balise (pression, navigation a l'estime), ajoutees aux bases deja creees
+# Colonnes de la balise (pression, navigation a l'estime, prevision meteo), ajoutees aux bases deja creees
 MIGRATION = """
 ALTER TABLE mesures_capteurs
     ADD COLUMN IF NOT EXISTS pression     real,
@@ -70,7 +70,10 @@ ALTER TABLE mesures_capteurs
     ADD COLUMN IF NOT EXISTS pos_y        real,
     ADD COLUMN IF NOT EXISTS cap          real,
     ADD COLUMN IF NOT EXISTS en_mouvement boolean,
-    ADD COLUMN IF NOT EXISTS boussole     boolean;
+    ADD COLUMN IF NOT EXISTS boussole     boolean,
+    ADD COLUMN IF NOT EXISTS meteo_type   smallint,
+    ADD COLUMN IF NOT EXISTS meteo_niveau smallint,
+    ADD COLUMN IF NOT EXISTS meteo_risque smallint;
 ALTER TABLE mesures_capteurs ALTER COLUMN humidite DROP NOT NULL;
 """
 
@@ -94,13 +97,15 @@ def save(data):
     try:
         row = (data["alt"], data.get("hum"), data["temp"], *data["mag"], data["steps"], *data["gyro"],
                data.get("lat"), data.get("lon"), data.get("x"), data.get("y"), data.get("hdg"),
-               flag(data.get("mov")), flag(data.get("magok")), data.get("pres"))
+               flag(data.get("mov")), flag(data.get("magok")), data.get("pres"),
+               data.get("mtyp"), data.get("mniv"), data.get("mrisk"))
         with psycopg.connect() as db:
             db.execute(
                 "INSERT INTO mesures_capteurs (altitude, humidite, temperature,"
                 " mag_x, mag_y, mag_z, pas, gyro_x, gyro_y, gyro_z,"
-                " latitude, longitude, pos_x, pos_y, cap, en_mouvement, boussole, pression)"
-                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", row)
+                " latitude, longitude, pos_x, pos_y, cap, en_mouvement, boussole, pression,"
+                " meteo_type, meteo_niveau, meteo_risque)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", row)
     except (psycopg.Error, KeyError, TypeError) as error:  # la carte reste connectee
         log("mesure non enregistree :", repr(error))
 

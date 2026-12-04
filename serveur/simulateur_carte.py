@@ -16,7 +16,7 @@ import threading
 import time
 
 FMT = ('{"alt":%de-2,"hum":%s,"temp":%de-2,"pres":%de-2,"mag":[%d,%d,%d],"steps":%d,"gyro":[%d,%d,%d],'
-       '"lat":%de-7,"lon":%de-7,"x":%de-2,"y":%de-2,"hdg":%de-1,"mov":%d,"magok":%d}')
+       '"lat":%de-7,"lon":%de-7,"x":%de-2,"y":%de-2,"hdg":%de-1,"mov":%d,"magok":%d,"mtyp":0,"mniv":0,"mrisk":4}')
 CAMP_LAT, CAMP_LON, CAMP_ALT = 45.641306, 5.869194, 240.0
 PAS = 0.70          # m
 COTE = 10.0         # côté du carré, m

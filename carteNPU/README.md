@@ -47,6 +47,7 @@ Tout ce qui tourne est dans le projet **FSBL** :
 |---|---|
 | `Src/balise.c` | Navigation à l'estime : podomètre, cap (gyroscope + boussole), altitude, SHT40 |
 | `Src/*_reg.c` | Pilotes ST des capteurs LSM6DSV16X, LIS2MDL et LPS22DF |
+| `Src/meteo.c` | Prévision météo par IA |
 | `Src/main.c` | `MX_I2C1_Init` (I2C1 à 100 kHz), ajouté comme CubeMX le génère |
 
 Fonctionnement expliqué dans [BALISE.md](BALISE.md). Réglages en haut de `balise.c` : `CAMP_REEL` et la position du camp, `STEP_LENGTH_M`
@@ -57,12 +58,26 @@ Fonctionnement expliqué dans [BALISE.md](BALISE.md). Réglages en haut de `bali
 ```json
 {"alt":24093e-2,"hum":4850e-2,"temp":2137e-2,"pres":98512e-2,"mag":[120,-340,410],"steps":45,
  "gyro":[15,-8,900],"lat":456403920e-7,"lon":58753739e-7,"x":770e-2,"y":0e-2,
- "hdg":1800e-1,"mov":0,"magok":1}
+ "hdg":1800e-1,"mov":0,"magok":1,
+ "mtyp":2,"mniv":1,"mrisk":68}
 ```
 
 `hum` vaut `null` si le SHT40 ne répond pas. `x`/`y` : mètres vers l'est/le nord depuis le camp,
 `hdg` : cap en degrés, `mov` : la carte bouge, `magok` : la boussole recale le cap.
+`mtyp`, `mniv`, `mrisk` : [prévision météo](#prévision-météo), absents si elle est impossible.
 La commande `MSG_CMD_CALIBRATE` relance la calibration, ou ramène au camp si sa charge
 utile commence par `r` (commande `camp` du serveur).
 
-Le projet `Appli` et `npu_task.c` ne sont pas utilisés : l'inférence sur le NPU reste à faire.
+## Prévision météo
+
+`Src/meteo.c` prévoit le temps à 3 h avec le modèle de `NDI2026/FSBL/X-CUBE-AI`, à partir de la
+température, de l'humidité, de la pression, de sa variation sur 3 h et de l'altitude.
+
+- `mtyp` : 0 temps stable, 1 brouillard, 2 pluie, 3 neige ou verglas, 4 orage.
+- `mniv` : risque faible (0), modéré (1) ou élevé (2) ; `mrisk` : ce risque en %.
+
+Au démarrage, le port série affiche `IA meteo: autotest OK` si la carte retrouve les résultats
+de l'entraînement. La variation de pression n'est complète que 3 h après le démarrage.
+
+Le modèle tourne sur le **processeur** (Cortex-M55), pas sur le NPU.
+Le projet `Appli` et `npu_task.c` ne sont pas utilisés.

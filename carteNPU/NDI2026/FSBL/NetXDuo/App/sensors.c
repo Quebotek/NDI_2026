@@ -14,6 +14,7 @@
 #include "sensors.h"
 #include "../../../TCP_Protocol/tcp_protocol.h"
 #include "balise.h"
+#include "meteo.h"
 #include "AllumeLed.h"
 #include "main.h"
 #include "tx_api.h"
@@ -40,24 +41,29 @@ static long scaled(double v, double scale) {
 static void send_telemetry(void) {
     BaliseData d;
     char hum[16];
-    char json[384];
+    char meteo[48] = "";  /* absent si pas de prévision */
+    char json[448];
+    Prevision p;
 
     balise_get_data(&d);
     afficherNiveau(d.temperature);
     if (d.humidity >= 0.0f) snprintf(hum, sizeof(hum), "%lde-2", scaled(d.humidity, 100.0));
     else snprintf(hum, sizeof(hum), "null");
 
+    if (meteo_prevoir(&d, &p))
+        snprintf(meteo, sizeof(meteo), ",\"mtyp\":%d,\"mniv\":%d,\"mrisk\":%d", p.type, p.niveau, p.risque);
+
     /* "2350e-2" est un nombre JSON valide : 23.50 */
     snprintf(json, sizeof(json),
              "{\"alt\":%lde-2,\"hum\":%s,\"temp\":%lde-2,\"pres\":%lde-2,"
              "\"mag\":[%ld,%ld,%ld],\"steps\":%lu,\"gyro\":[%ld,%ld,%ld],"
              "\"lat\":%lde-7,\"lon\":%lde-7,\"x\":%lde-2,\"y\":%lde-2,\"hdg\":%lde-1,"
-             "\"mov\":%d,\"magok\":%d}",
+             "\"mov\":%d,\"magok\":%d%s}",
              scaled(d.altitude, 100.0), hum, scaled(d.temperature, 100.0), scaled(d.pressure, 100.0),
              (long)d.mag[0], (long)d.mag[1], (long)d.mag[2], (unsigned long)d.steps,
              (long)d.gyro[0], (long)d.gyro[1], (long)d.gyro[2],
              scaled(d.lat, 1e7), scaled(d.lon, 1e7), scaled(d.x, 100.0), scaled(d.y, 100.0),
-             scaled(d.heading, 10.0), d.moving, d.compass);
+             scaled(d.heading, 10.0), d.moving, d.compass, meteo);
     TCP_SendTelemetry(json);  /* sans effet si le serveur n'est pas connecté */
 }
 
@@ -71,6 +77,7 @@ static VOID sensors_thread_entry(ULONG thread_input) {
     (void)thread_input;
 
     AllumeLed_Init();
+    meteo_init();
     balise_set_serial(1);  /* le cockpit USB (Web Serial) reste utilisable en secours */
     balise_init();         /* capteurs + calibration */
 

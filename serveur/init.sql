@@ -19,6 +19,10 @@ CREATE TABLE mesures_capteurs (
     pos_y        real,              -- m vers le nord depuis le camp
     cap          real,              -- degres, sens horaire depuis le nord
     en_mouvement boolean,
-    boussole     boolean            -- la boussole recale le cap
+    boussole     boolean,           -- la boussole recale le cap
+    -- prevision a 3 h du modele d'IA de la carte (NULL si absente)
+    meteo_type   smallint,          -- 0 stable, 1 brouillard, 2 pluie, 3 neige/verglas, 4 orage
+    meteo_niveau smallint,          -- 0 faible, 1 modere, 2 eleve
+    meteo_risque smallint           -- % de risque de mauvais temps
 );
 CREATE INDEX ON mesures_capteurs (date_mesure DESC);

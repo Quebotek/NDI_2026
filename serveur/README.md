@@ -78,7 +78,8 @@ docker compose exec db psql -U ndi
 
 La table `mesures_capteurs` est créée par [init.sql](init.sql) **au premier démarrage seulement**.
 Sur une base existante, `server.py` ajoute lui-même au démarrage les colonnes de la balise
-(`pression`, `latitude`, `longitude`, `pos_x`, `pos_y`, `cap`, `en_mouvement`, `boussole`) : les mesures
+(`pression`, `latitude`, `longitude`, `pos_x`, `pos_y`, `cap`, `en_mouvement`, `boussole`,
+`meteo_type`, `meteo_niveau`, `meteo_risque`) : les mesures
 déjà enregistrées sont conservées.
 Après une modification de ce fichier, il faut recréer la base, ce qui **efface toutes les mesures** :
 

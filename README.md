@@ -30,5 +30,6 @@ explorateur fictif. L'algorithme de la balise est expliqué dans [carteNPU/BALIS
 
 - Les capteurs du shield X-NUCLEO-IKS4A1 sont lus (pas, cap, position, altitude,
   température, humidité) ; le pouls, la pression partielle et le CO2 ne le sont pas.
-- Le modèle d'IA n'est relié ni à la carte ni au serveur. Il lui faut aussi le pouls,
+- La carte prévoit la météo à 3 h avec un modèle d'IA, mais sur le processeur : le NPU n'est pas utilisé.
+- Le modèle qui détecte un danger (`modele_IA`) n'est relié ni à la carte ni au serveur. Il lui faut aussi le pouls,
   la pression et le CO2, que la carte n'envoie pas.
