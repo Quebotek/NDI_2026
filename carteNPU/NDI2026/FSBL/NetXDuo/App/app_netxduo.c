@@ -51,7 +51,7 @@ NX_PACKET_POOL NxAppPool;      /* Packet pool */
 NX_IP          NetXDuoEthIpInstance;  /* IP instance */
 
 /* NetX Duo Threads */
-TX_THREAD      NetworkThread;   /* Thread pour DHCP + Ping */
+TX_THREAD      NetworkThread;   /* Thread pour DHCP + TCP + capteurs */
 static ULONG   NetworkThreadStack[1024];  /* 4KB stack statique */
 
 /* USER CODE END PV */
@@ -151,7 +151,7 @@ UINT MX_NetXDuo_Init(VOID *memory_ptr)
   }
   printf("[NetX] ARP active\r\n");
   
-  /* 5. Enable ICMP (pour Ping) */
+  /* 5. Enable ICMP (la carte repond au ping) */
   ret = nx_icmp_enable(&NetXDuoEthIpInstance);
   if (ret != NX_SUCCESS) {
     printf("[-] Erreur icmp_enable: 0x%04X\r\n", ret);
@@ -177,7 +177,7 @@ UINT MX_NetXDuo_Init(VOID *memory_ptr)
   
   printf("[NetX Duo] Initialisation completee\r\n");
   
-  /* Create Network Thread (DHCP + Ping) */
+  /* Create Network Thread */
   if (tx_thread_create(&NetworkThread, "Network Thread",
                        Network_Thread_Entry, 0,
                        NetworkThreadStack, sizeof(NetworkThreadStack),
@@ -204,7 +204,7 @@ static VOID Network_Thread_Entry(ULONG thread_input)
     
     printf("[NetX] Link initializing...\r\n");
     
-    /* Initialize Network module (DHCP + Ping threads) */
+    /* Initialize Network module (DHCP thread) */
     Network_Init();
     TCP_Init();
     Sensors_Init();

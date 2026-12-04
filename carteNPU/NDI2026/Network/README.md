@@ -1,6 +1,6 @@
 # Network
 
-Connexion réseau de la carte : adresse IP par DHCP, puis ping de `8.8.8.8` toutes les 5 secondes.
+Connexion réseau de la carte : adresse IP par DHCP.
 
 | Fichier | Rôle |
 |---|---|
@@ -17,15 +17,10 @@ if (Network_IsConnected()) {
     Network_PrintStatus();   // adresse IP, masque...
 }
 
-// Optionnel : être prévenu de l'adresse IP et du résultat des pings
-Network_RegisterCallbacks(on_ip_assigned, on_ping_result);
+// Optionnel : être prévenu de l'adresse IP
+Network_RegisterCallbacks(on_ip_assigned);
 ```
-
-La cible et la fréquence du ping se changent dans `network_netxduo.c` : les constantes de
-`network.h` ne sont pas utilisées.
 
 ## Si ça ne marche pas
 
 - **Pas d'adresse IP** : vérifier le câble, les LED Ethernet et que le réseau a un serveur DHCP.
-- **Adresse IP mais pas de ping** : le réseau bloque peut-être le ping ; la connexion au serveur
-  peut quand même marcher.

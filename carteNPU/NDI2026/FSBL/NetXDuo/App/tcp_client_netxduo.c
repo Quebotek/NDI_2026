@@ -48,15 +48,16 @@ static uint16_t crc16(const uint8_t *data, uint16_t len, uint16_t crc) {
     return crc;
 }
 
-static void send_message(uint8_t type, const void *payload, size_t length) {
+/* Retourne true si le message est parti */
+static bool send_message(uint8_t type, const void *payload, size_t length) {
     NX_PACKET *packet;
 
     if (!connected) {
-        return;
+        return false;
     }
     if (length > PROTO_MAX_PAYLOAD) {
         printf("[-] TCP: message trop long (%u)\r\n", (unsigned)length);
-        return;
+        return false;
     }
 
     uint8_t header[PROTO_HEADER_SIZE] = {
@@ -68,7 +69,7 @@ static void send_message(uint8_t type, const void *payload, size_t length) {
 
     if (nx_packet_allocate(&NxAppPool, &packet, NX_TCP_PACKET, SEND_TIMEOUT) != NX_SUCCESS) {
         printf("[-] TCP: plus de paquet libre\r\n");
-        return;
+        return false;
     }
 
     UINT status = nx_packet_data_append(packet, header, sizeof(header), &NxAppPool, SEND_TIMEOUT);
@@ -84,11 +85,17 @@ static void send_message(uint8_t type, const void *payload, size_t length) {
     if (status != NX_SUCCESS) {
         printf("[-] TCP: erreur envoi 0x%02X\r\n", status);
         nx_packet_release(packet);
+        return false;
     }
+    return true;
 }
 
 /* ==================== INTERFACE PUBLIQUE ==================== */
-void TCP_SendTelemetry(const char *json) { send_message(MSG_TELEMETRY, json, strlen(json)); }
+void TCP_SendTelemetry(const char *json) {
+    if (send_message(MSG_TELEMETRY, json, strlen(json))) {
+        printf("[TCP] Donnees envoyees au serveur : %s\r\n", json);
+    }
+}
 void TCP_SendStatus(const char *json)    { send_message(MSG_STATUS, json, strlen(json)); }
 void TCP_SendError(const char *json)     { send_message(MSG_ERROR, json, strlen(json)); }
 

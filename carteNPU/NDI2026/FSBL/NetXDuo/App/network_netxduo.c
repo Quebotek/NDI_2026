@@ -1,6 +1,6 @@
 /**
  * @file network_netxduo.c
- * @brief Gestion réseau : DHCP + Ping avec NetX Duo
+ * @brief Gestion réseau : DHCP avec NetX Duo
  */
 
 #include "network.h"
@@ -11,7 +11,6 @@
 #include <string.h>
 
 /* ==================== CONFIGURATION ==================== */
-#define PING_DELAY_TICKS            (5 * NX_IP_PERIODIC_RATE)
 #define DHCP_TIMEOUT_TICKS          (30 * NX_IP_PERIODIC_RATE)
 
 /* ==================== VARIABLES GLOBALES ==================== */
@@ -27,13 +26,8 @@ static NX_DHCP dhcp_client;
 static TX_THREAD dhcp_thread;
 static ULONG dhcp_thread_stack[1024];  /* 4KB */
 
-/* Ping */
-static TX_THREAD ping_thread;
-static ULONG ping_thread_stack[1024];  /* 4KB */
-
 /* Callbacks */
 static IP_AssignCallback_t ip_callback = NULL;
-static Ping_ResultCallback_t ping_callback = NULL;
 
 /* ==================== INTERFACE PUBLIQUE ==================== */
 void Network_GetIP(uint8_t ip[4]) {
@@ -51,10 +45,8 @@ bool Network_IsConnected(void) {
     return connected;
 }
 
-void Network_RegisterCallbacks(IP_AssignCallback_t ip_cb,
-                                Ping_ResultCallback_t ping_cb) {
+void Network_RegisterCallbacks(IP_AssignCallback_t ip_cb) {
     ip_callback = ip_cb;
-    ping_callback = ping_cb;
 }
 
 void Network_PrintStatus(void) {
@@ -110,9 +102,15 @@ static VOID dhcp_thread_entry(ULONG thread_input) {
     
     /* Attend que l'IP soit assignée */
     uint32_t start = HAL_GetTick();
-    while ((HAL_GetTick() - start) < DHCP_TIMEOUT_TICKS * 1000 / NX_IP_PERIODIC_RATE) {
+    while (1) {
         tx_thread_sleep(NX_IP_PERIODIC_RATE);  /* 1 seconde */
         
+        /* Le client DHCP continue ses demandes tout seul : on signale, sans abandonner */
+        if ((HAL_GetTick() - start) >= DHCP_TIMEOUT_TICKS * 1000 / NX_IP_PERIODIC_RATE) {
+            printf("[-] DHCP timeout, nouvel essai...\r\n");
+            start = HAL_GetTick();
+        }
+
         /* Vérifie si on a une IP */
         nx_ip_address_get(&NetXDuoEthIpInstance, &ip, &mask);
         
@@ -143,62 +141,6 @@ static VOID dhcp_thread_entry(ULONG thread_input) {
             return;
         }
     }
-    
-    /* Timeout */
-    printf("[-] DHCP timeout!\r\n");
-    nx_dhcp_stop(&dhcp_client);
-}
-
-/* ==================== PING ==================== */
-static VOID ping_thread_entry(ULONG thread_input) {
-    UINT status;
-    ULONG server_ip;
-    NX_PACKET *response_packet;
-    
-    printf("[PING] Demarrage thread Ping...\r\n");
-    
-    /* Attend d'avoir une IP */
-    while (!connected) {
-        tx_thread_sleep(NX_IP_PERIODIC_RATE);
-    }
-    
-    /* IP cible : Google DNS */
-    server_ip = IP_ADDRESS(8, 8, 8, 8);
-    printf("[PING] Cible: 8.8.8.8\r\n");
-    
-    /* Boucle de ping */
-    while (1) {
-        if (connected) {
-            /* Envoie un ping */
-            uint32_t start = HAL_GetTick();
-            status = nx_icmp_ping(&NetXDuoEthIpInstance, 
-                                  server_ip,
-                                  "PING", 4,  /* Données */
-                                  &response_packet,
-                                  NX_IP_PERIODIC_RATE);
-            
-            if (status == NX_SUCCESS) {
-                uint32_t rtt = HAL_GetTick() - start;
-                printf("[PING] Reponse recue en %lu ms\r\n", rtt);
-                
-                /* Callback */
-                if (ping_callback) {
-                    ping_callback(rtt, true);
-                }
-                
-                /* Libère le packet */
-                nx_packet_release(response_packet);
-            } else {
-                printf("[-] Ping echec: 0x%04X\r\n", status);
-                
-                if (ping_callback) {
-                    ping_callback(0, false);
-                }
-            }
-        }
-        
-        tx_thread_sleep(PING_DELAY_TICKS);
-    }
 }
 
 /* ==================== INITIALISATION ==================== */
@@ -212,16 +154,6 @@ void Network_Init(void) {
                               10, 10, TX_NO_TIME_SLICE, TX_AUTO_START);
     if (status != TX_SUCCESS) {
         printf("[-] Erreur creation thread DHCP: 0x%04X\r\n", status);
-        return;
-    }
-    
-    /* Thread Ping */
-    status = tx_thread_create(&ping_thread, "PING Thread",
-                              ping_thread_entry, 0,
-                              ping_thread_stack, sizeof(ping_thread_stack),
-                              12, 12, TX_NO_TIME_SLICE, TX_AUTO_START);
-    if (status != TX_SUCCESS) {
-        printf("[-] Erreur creation thread PING: 0x%04X\r\n", status);
         return;
     }
     

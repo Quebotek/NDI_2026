@@ -39,7 +39,7 @@ Tout ce qui tourne est dans le projet **FSBL** :
 | Fichier de `NDI2026/FSBL/NetXDuo/App` | Rôle |
 |---|---|
 | `app_netxduo.c` | Démarre le réseau et les tâches |
-| `network_netxduo.c` | DHCP et ping ([détails](NDI2026/Network/README.md)) |
+| `network_netxduo.c` | DHCP ([détails](NDI2026/Network/README.md)) |
 | `tcp_client_netxduo.c` | Connexion au serveur ([protocole](NDI2026/TCP_Protocol/README.md)) |
 | `sensors.c` | Thread capteurs : fait tourner la balise et envoie la télémétrie chaque seconde |
 

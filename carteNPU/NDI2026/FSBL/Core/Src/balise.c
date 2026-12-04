@@ -582,3 +582,6 @@ void balise_loop(void) {
   /* nouvelles régulières (cap, altitude) même à l'arrêt */
   if (HAL_GetTick() - lastReportMs >= REPORT_MS) sendPosition("tick");
 }
+
+/* Driver I2C de la HAL : voir hal_i2c_inclus.h */
+#include "hal_i2c_inclus.h"

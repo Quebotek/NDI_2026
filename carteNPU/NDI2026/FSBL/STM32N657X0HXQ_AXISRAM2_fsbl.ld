@@ -148,6 +148,16 @@ SECTIONS
 
   } >RAM AT> ROM
 
+  /* Descripteurs DMA Ethernet : sans alignement explicite, leur adresse depend de la
+     taille de .data, et le DMA (bus 64 bits) ne marche plus s'ils ne sont pas alignes */
+  .eth_descripteurs (NOLOAD) :
+  {
+    . = ALIGN(32);
+    KEEP(*(.RxDecripSection))
+    . = ALIGN(32);
+    KEEP(*(.TxDecripSection))
+  } >RAM
+
   .noncacheable :
   {
     . = ALIGN(8);
